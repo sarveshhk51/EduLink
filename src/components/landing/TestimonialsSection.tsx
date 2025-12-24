@@ -8,18 +8,21 @@ const testimonials = [
     content:
       "EduLink helped me clear my placement doubts. The seniors were incredibly helpful and their PDF notes were gold!",
     rating: 5,
+    image: "/indian-female-college-student-portrait.jpg",
   },
   {
     name: "Rahul Verma",
     year: "TY - Mechanical",
     content: "I earned 5 free coffee vouchers by helping juniors. It feels great to contribute while getting rewarded!",
     rating: 5,
+    image: "/indian-male-college-student.png",
   },
   {
     name: "Ananya Patel",
     year: "SY - Electronics",
     content: "The categorized doubt sections make it so easy to find relevant help. Best peer learning platform ever!",
     rating: 5,
+    image: "/indian-female-engineering-student-portrait.jpg",
   },
 ];
 
@@ -76,8 +79,12 @@ export function TestimonialsSection() {
 
               {/* Author */}
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center">
-                  <span className="text-amber-400 font-bold">{testimonial.name.charAt(0)}</span>
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-500/30">
+                  <img
+                    src={testimonial.image}
+                    alt={testimonial.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <p className="text-white font-medium">{testimonial.name}</p>

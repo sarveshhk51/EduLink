@@ -49,9 +49,9 @@ export function NeuralNetworkBackground() {
 
       // Glow effect
       const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 4);
-      gradient.addColorStop(0, `rgba(100, 150, 255, ${alpha})`);
-      gradient.addColorStop(0.5, `rgba(60, 100, 200, ${alpha * 0.5})`);
-      gradient.addColorStop(1, "rgba(60, 100, 200, 0)");
+      gradient.addColorStop(0, `rgba(251, 191, 36, ${alpha})`);
+      gradient.addColorStop(0.5, `rgba(245, 158, 11, ${alpha * 0.5})`);
+      gradient.addColorStop(1, "rgba(245, 158, 11, 0)");
 
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius * 4, 0, Math.PI * 2);
@@ -61,7 +61,7 @@ export function NeuralNetworkBackground() {
       // Core
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(150, 200, 255, ${alpha + 0.2})`;
+      ctx.fillStyle = `rgba(253, 224, 71, ${alpha + 0.2})`;
       ctx.fill();
     };
 
@@ -82,7 +82,7 @@ export function NeuralNetworkBackground() {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(100, 150, 255, ${alpha * (0.5 + pulse * 0.5)})`;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${alpha * (0.5 + pulse * 0.5)})`;
             ctx.lineWidth = 0.5 + pulse * 0.5;
             ctx.stroke();
           }

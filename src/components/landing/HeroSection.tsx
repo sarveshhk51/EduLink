@@ -120,11 +120,12 @@ export function HeroSection() {
 
               {/* Main Image Container */}
               <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-                <div className="aspect-[4/3] bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
-                  <div className="text-center p-8">
-                    <GraduationCap className="w-24 h-24 text-amber-400 mx-auto mb-4" />
-                    <p className="text-slate-400">Students collaborating</p>
-                  </div>
+                <div className="aspect-[4/3]">
+                  <img
+                    src="/college-students-studying.jpg"
+                    alt="Students collaborating and studying together"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
               </div>
