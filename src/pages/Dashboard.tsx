@@ -13,16 +13,26 @@ import {
   X,
   Plus,
   Search,
-  Filter,
   CheckCircle2,
-  Clock
+  Clock,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { DoubtCard } from "@/components/DoubtCard";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Doubt {
   id: string;
@@ -42,10 +52,12 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [doubts, setDoubts] = useState<Doubt[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [stats, setStats] = useState({ totalDoubts: 0, answeredDoubts: 0, points: 0 });
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -96,10 +108,11 @@ const Dashboard = () => {
 
   const sidebarItems = [
     { icon: Home, label: "Dashboard", path: "/dashboard", active: true },
-    { icon: BookOpen, label: "Sections", path: "/sections" },
     { icon: MessageSquare, label: "My Doubts", path: "/my-doubts" },
     { icon: Award, label: "Leaderboard", path: "/leaderboard" },
   ];
+
+  const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
     <div className="min-h-screen bg-slate-950 flex">
@@ -107,19 +120,33 @@ const Dashboard = () => {
       <motion.aside
         initial={{ x: -280 }}
         animate={{ x: sidebarOpen ? 0 : -280 }}
-        className={`fixed lg:relative z-40 w-[280px] h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col`}
+        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300`}
       >
         {/* Logo */}
-        <div className="p-6 border-b border-white/10">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/30">
+        <div className="p-4 border-b border-white/10">
+          <Link to="/dashboard" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/30 flex-shrink-0">
               <GraduationCap className="w-6 h-6 text-slate-900" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-              EduLink
-            </span>
+            {!sidebarCollapsed && (
+              <span className="text-xl font-bold bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
+                EduLink
+              </span>
+            )}
           </Link>
         </div>
+
+        {/* Collapse Toggle Button - Desktop */}
+        <button
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-slate-800 border border-white/10 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors z-50"
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="w-4 h-4" />
+          ) : (
+            <ChevronLeft className="w-4 h-4" />
+          )}
+        </button>
 
         {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2">
@@ -132,35 +159,62 @@ const Dashboard = () => {
                   ? "bg-amber-500/20 text-amber-400"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               }`}
+              title={sidebarCollapsed ? item.label : undefined}
             >
-              <item.icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
+              <item.icon className="w-5 h-5 flex-shrink-0" />
+              {!sidebarCollapsed && <span className="font-medium">{item.label}</span>}
             </Link>
           ))}
         </nav>
 
         {/* User Section */}
         <div className="p-4 border-t border-white/10">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center">
-              <span className="text-amber-400 font-bold">
-                {user?.email?.charAt(0).toUpperCase() || "U"}
-              </span>
+          {!sidebarCollapsed && (
+            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                <span className="text-amber-400 font-bold">
+                  {user?.email?.charAt(0).toUpperCase() || "U"}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-white font-medium truncate">{user?.email}</p>
+                <p className="text-slate-500 text-sm">Student</p>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-white font-medium truncate">{user?.email}</p>
-              <p className="text-slate-500 text-sm">Student</p>
-            </div>
-          </div>
+          )}
           <button
-            onClick={handleSignOut}
-            className="w-full mt-3 flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+            onClick={() => setShowLogoutDialog(true)}
+            className={`w-full mt-3 flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}
+            title={sidebarCollapsed ? "Sign Out" : undefined}
           >
-            <LogOut className="w-5 h-5" />
-            <span className="font-medium">Sign Out</span>
+            <LogOut className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Sign Out</span>}
           </button>
         </div>
       </motion.aside>
+
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Confirm Logout</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              Are you sure you want to sign out? You will need to sign in again to access your account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleSignOut}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Sign Out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Main Content */}
       <div className="flex-1 min-w-0">
@@ -252,12 +306,6 @@ const Dashboard = () => {
           <div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-white">Recent Doubts</h2>
-              <Link
-                to="/sections"
-                className="text-amber-400 hover:text-amber-300 text-sm font-medium"
-              >
-                View All
-              </Link>
             </div>
 
             {loading ? (

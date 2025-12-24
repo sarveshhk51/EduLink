@@ -5,6 +5,7 @@ import { GraduationCap, Mail, Lock, ArrowLeft, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { NeuralNetworkBackground } from "@/components/landing";
@@ -13,6 +14,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
@@ -26,6 +28,12 @@ const Login = () => {
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
+      // Store remember me preference
+      if (rememberMe) {
+        localStorage.setItem("edulink_remember_me", "true");
+      } else {
+        localStorage.removeItem("edulink_remember_me");
+      }
       toast({ title: "Welcome back!", description: "You have signed in successfully." });
       navigate("/dashboard");
     }
@@ -106,6 +114,22 @@ const Login = () => {
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+            </div>
+
+            {/* Remember Me Checkbox */}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked === true)}
+                className="border-slate-600 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
+              />
+              <label
+                htmlFor="remember-me"
+                className="text-sm text-slate-400 cursor-pointer"
+              >
+                Remember me
+              </label>
             </div>
 
             <Button
