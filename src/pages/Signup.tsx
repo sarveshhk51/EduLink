@@ -80,8 +80,8 @@ const Signup = () => {
               <GraduationCap className="w-8 h-8 text-slate-900" />
             </motion.div>
           </Link>
-          <h1 className="text-3xl font-bold text-white mt-4">Create Account</h1>
-          <p className="text-slate-400 mt-2">Join the learning community</p>
+          <h1 className="text-3xl font-serif text-white mt-4">Create Account</h1>
+          <p className="text-slate-400 mt-2 italic">Join the learning community</p>
         </div>
 
         {/* Form Card */}

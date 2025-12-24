@@ -62,8 +62,8 @@ const Login = () => {
               <GraduationCap className="w-8 h-8 text-slate-900" />
             </motion.div>
           </Link>
-          <h1 className="text-3xl font-bold text-white mt-4">Welcome Back</h1>
-          <p className="text-slate-400 mt-2">Sign in to continue learning</p>
+          <h1 className="text-3xl font-serif text-white mt-4">Welcome Back</h1>
+          <p className="text-slate-400 mt-2 italic">Sign in to continue learning</p>
         </div>
 
         {/* Form Card */}

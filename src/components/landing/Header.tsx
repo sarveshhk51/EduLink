@@ -37,7 +37,7 @@ export function Header() {
             >
               <GraduationCap className="w-6 h-6 text-slate-900" />
             </motion.div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
+            <span className="text-2xl font-serif bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
               EduLink
             </span>
           </Link>

@@ -29,8 +29,8 @@ export function CTASection() {
             <GraduationCap className="w-10 h-10 text-slate-900" />
           </motion.div>
 
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 text-balance">
-            Ready to Begin Your Learning Journey?
+          <h2 className="text-3xl sm:text-4xl font-serif text-white mb-4 text-balance">
+            Ready to Begin Your <span className="italic">Learning Journey?</span>
           </h2>
           <p className="text-slate-400 mb-8 max-w-2xl mx-auto text-pretty">
             Join thousands of students already benefiting from peer learning. Sign up today and start asking doubts!

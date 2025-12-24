@@ -46,10 +46,10 @@ export function HeroSection() {
               Welcome to EduLink
             </motion.span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif text-white leading-tight mb-6">
               <span className="text-balance">Your Learning Journey</span>
               <br />
-              <span className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 bg-clip-text text-transparent italic">
                 <TypedText
                   texts={["Begins Here", "Gets Easier", "Is Connected", "Grows Together"]}
                   speed={80}
