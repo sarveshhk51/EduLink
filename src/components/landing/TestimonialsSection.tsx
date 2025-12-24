@@ -41,9 +41,9 @@ export function TestimonialsSection() {
           <span className="inline-block px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-sm font-medium mb-4">
             Student Success Stories
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 text-balance">
+          <h2 className="text-3xl sm:text-4xl font-serif text-white mb-4 text-balance">
             Transforming Lives,
-            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent italic">
               {" "}
               One Lesson at a Time
             </span>
@@ -75,7 +75,7 @@ export function TestimonialsSection() {
               </div>
 
               {/* Content */}
-              <p className="text-slate-300 mb-6 leading-relaxed">"{testimonial.content}"</p>
+              <p className="text-slate-300 mb-6 leading-relaxed italic">"{testimonial.content}"</p>
 
               {/* Author */}
               <div className="flex items-center gap-3">

@@ -43,9 +43,9 @@ export function HowItWorksSection() {
           <span className="inline-block px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-medium mb-4">
             How It Works
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 text-balance">
+          <h2 className="text-3xl sm:text-4xl font-serif text-white mb-4 text-balance">
             Simple Steps to
-            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent italic">
               {" "}
               Success
             </span>
@@ -79,7 +79,7 @@ export function HowItWorksSection() {
                     <item.icon className="w-8 h-8 text-amber-400" />
                   </div>
 
-                  <h3 className="text-lg font-semibold text-white mb-2">{item.title}</h3>
+                  <h3 className="text-lg font-serif text-white mb-2">{item.title}</h3>
                   <p className="text-slate-400 text-sm">{item.description}</p>
                 </div>
               </motion.div>

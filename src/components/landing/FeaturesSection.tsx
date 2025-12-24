@@ -56,9 +56,9 @@ export function FeaturesSection() {
           <span className="inline-block px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-medium mb-4">
             Why Choose EduLink
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 text-balance">
+          <h2 className="text-3xl sm:text-4xl font-serif text-white mb-4 text-balance">
             Everything You Need to
-            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent"> Excel</span>
+            <span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent italic"> Excel</span>
           </h2>
           <p className="text-slate-400 max-w-2xl mx-auto text-pretty">
             A comprehensive peer learning platform designed to make your college journey smoother and more rewarding.
@@ -82,7 +82,7 @@ export function FeaturesSection() {
                 <feature.icon className="w-6 h-6 text-white" />
               </div>
 
-              <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
+              <h3 className="text-xl font-serif text-white mb-2">{feature.title}</h3>
               <p className="text-slate-400 text-sm leading-relaxed">{feature.description}</p>
 
               {/* Hover glow effect */}
