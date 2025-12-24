@@ -21,8 +21,23 @@ const Signup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const validateEmail = (email: string): boolean => {
+    const vitEmailPattern = /^[a-zA-Z0-9._%+-]+@vit\.edu$/i;
+    return vitEmailPattern.test(email);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateEmail(email)) {
+      toast({
+        title: "Invalid Email",
+        description: "Please use your VIT email address (@vit.edu)",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setLoading(true);
 
     const { error } = await signUp(email, password, name);
@@ -89,19 +104,20 @@ const Signup = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-300">Email Address</Label>
+              <Label htmlFor="email" className="text-slate-300">VIT Email Address</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="yourname@vit.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-amber-500/20"
                   required
                 />
               </div>
+              <p className="text-xs text-slate-500">Only @vit.edu emails are allowed</p>
             </div>
 
             <div className="space-y-2">
