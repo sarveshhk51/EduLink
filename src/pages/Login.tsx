@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { NeuralNetworkBackground } from "@/components/landing";
+import { DotScreenShader } from "@/components/ui/dot-shader-background";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -41,8 +41,8 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 relative flex items-center justify-center p-4">
-      <NeuralNetworkBackground />
+    <div className="min-h-screen relative flex items-center justify-center p-4">
+      <DotScreenShader />
       
       {/* Back Button */}
       <Link

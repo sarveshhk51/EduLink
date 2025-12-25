@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { NeuralNetworkBackground } from "@/components/landing";
+import { DotScreenShader } from "@/components/ui/dot-shader-background";
 
 const Signup = () => {
   const [name, setName] = useState("");
@@ -52,7 +52,7 @@ const Signup = () => {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4">
-      <NeuralNetworkBackground />
+      <DotScreenShader />
       
       {/* Back Button */}
       <Link
