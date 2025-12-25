@@ -9,6 +9,9 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import Sections from "./pages/Sections";
+import MyDoubts from "./pages/MyDoubts";
+import Leaderboard from "./pages/Leaderboard";
+import SectionDoubts from "./pages/SectionDoubts";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +29,9 @@ const App = () => (
             <Route path="/signup" element={<Signup />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/sections" element={<Sections />} />
+            <Route path="/my-doubts" element={<MyDoubts />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/section/:sectionId" element={<SectionDoubts />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
