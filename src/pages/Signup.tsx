@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { DotScreenShader } from "@/components/ui/dot-shader-background";
 
 const Signup = () => {
   const [name, setName] = useState("");
@@ -51,8 +50,7 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-background/0 flex items-center justify-center p-4">
-      <DotScreenShader />
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center p-4">
       
       {/* Back Button */}
       <Link
