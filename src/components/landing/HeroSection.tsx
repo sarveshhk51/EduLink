@@ -7,8 +7,8 @@ import { Link } from "react-router-dom";
 export function HeroSection() {
   return (
     <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-      {/* Gradient Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-900/50 to-slate-900 pointer-events-none" />
+      {/* Gradient Overlays - more transparent to show neural network */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-900/20 to-slate-900/50 pointer-events-none" />
 
       {/* Animated Shapes */}
       <motion.div
