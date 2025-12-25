@@ -47,21 +47,21 @@ export function NeuralNetworkBackground() {
       const pulse = Math.sin(time * 0.002 + node.pulsePhase) * 0.5 + 0.5;
       const alpha = 0.3 + pulse * 0.4;
 
-      // Glow effect
+      // Glow effect - using cyan/blue tones
       const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 4);
-      gradient.addColorStop(0, `rgba(251, 191, 36, ${alpha})`);
-      gradient.addColorStop(0.5, `rgba(245, 158, 11, ${alpha * 0.5})`);
-      gradient.addColorStop(1, "rgba(245, 158, 11, 0)");
+      gradient.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
+      gradient.addColorStop(0.5, `rgba(14, 165, 233, ${alpha * 0.5})`);
+      gradient.addColorStop(1, "rgba(14, 165, 233, 0)");
 
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius * 4, 0, Math.PI * 2);
       ctx.fillStyle = gradient;
       ctx.fill();
 
-      // Core
+      // Core - bright cyan
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(253, 224, 71, ${alpha + 0.2})`;
+      ctx.fillStyle = `rgba(125, 211, 252, ${alpha + 0.2})`;
       ctx.fill();
     };
 
@@ -82,7 +82,7 @@ export function NeuralNetworkBackground() {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(251, 191, 36, ${alpha * (0.5 + pulse * 0.5)})`;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * (0.5 + pulse * 0.5)})`;
             ctx.lineWidth = 0.5 + pulse * 0.5;
             ctx.stroke();
           }
@@ -103,7 +103,7 @@ export function NeuralNetworkBackground() {
     };
 
     const animate = (time: number) => {
-      ctx.fillStyle = "rgba(15, 23, 42, 0.1)";
+      ctx.fillStyle = "rgba(2, 6, 23, 0.1)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       drawConnections(time);
@@ -120,7 +120,7 @@ export function NeuralNetworkBackground() {
     window.addEventListener("resize", resizeCanvas);
 
     // Clear canvas initially
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#020617";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     animationRef.current = requestAnimationFrame(animate);
@@ -135,7 +135,7 @@ export function NeuralNetworkBackground() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 -z-10"
-      style={{ background: "#0f172a" }}
+      style={{ background: "#020617" }}
     />
   );
 }
