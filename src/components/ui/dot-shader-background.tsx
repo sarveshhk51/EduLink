@@ -181,15 +181,30 @@ export const DotScreenShader = ({ fixed = true, className }: DotScreenShaderProp
     setEventSource(document.body)
   }, [])
 
-  const containerClass = fixed
-    ? 'fixed inset-0 z-0'
-    : 'absolute inset-0 z-0'
-
   return (
-    <div className={[containerClass, className].filter(Boolean).join(' ')}>
+    <div
+      className={className}
+      style={{
+        position: fixed ? 'fixed' : 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 0,
+        overflow: 'hidden',
+      }}
+    >
       <Canvas
-        className="w-full h-full"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+        style={{ 
+          position: 'absolute', 
+          top: 0, 
+          left: 0, 
+          width: '100%', 
+          height: '100%',
+          pointerEvents: 'auto' 
+        }}
         eventSource={eventSource ?? undefined}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         dpr={[1, 2]}
