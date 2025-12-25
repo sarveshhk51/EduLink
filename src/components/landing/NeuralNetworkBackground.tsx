@@ -28,7 +28,7 @@ export function NeuralNetworkBackground() {
     };
 
     const initNodes = () => {
-      const nodeCount = Math.floor((canvas.width * canvas.height) / 15000);
+      const nodeCount = Math.floor((canvas.width * canvas.height) / 12000);
       nodesRef.current = [];
 
       for (let i = 0; i < nodeCount; i++) {
@@ -45,23 +45,23 @@ export function NeuralNetworkBackground() {
 
     const drawNode = (node: Node, time: number) => {
       const pulse = Math.sin(time * 0.002 + node.pulsePhase) * 0.5 + 0.5;
-      const alpha = 0.3 + pulse * 0.4;
+      const alpha = 0.5 + pulse * 0.5;
 
-      // Glow effect - using dark blue tones
-      const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 4);
-      gradient.addColorStop(0, `rgba(96, 165, 250, ${alpha})`);
-      gradient.addColorStop(0.5, `rgba(59, 130, 246, ${alpha * 0.5})`);
-      gradient.addColorStop(1, "rgba(37, 99, 235, 0)");
+      // Glow effect - using bright blue tones for visibility
+      const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 6);
+      gradient.addColorStop(0, `rgba(59, 130, 246, ${alpha})`);
+      gradient.addColorStop(0.4, `rgba(37, 99, 235, ${alpha * 0.6})`);
+      gradient.addColorStop(1, "rgba(29, 78, 216, 0)");
 
       ctx.beginPath();
-      ctx.arc(node.x, node.y, node.radius * 4, 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, node.radius * 6, 0, Math.PI * 2);
       ctx.fillStyle = gradient;
       ctx.fill();
 
       // Core - bright blue
       ctx.beginPath();
-      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(147, 197, 253, ${alpha + 0.2})`;
+      ctx.arc(node.x, node.y, node.radius * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(96, 165, 250, ${alpha})`;
       ctx.fill();
     };
 
@@ -76,14 +76,14 @@ export function NeuralNetworkBackground() {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            const alpha = (1 - distance / connectionDistance) * 0.4;
+            const alpha = (1 - distance / connectionDistance) * 0.6;
             const pulse = Math.sin(time * 0.001 + i * 0.1) * 0.5 + 0.5;
 
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * (0.5 + pulse * 0.5)})`;
-            ctx.lineWidth = 0.5 + pulse * 0.5;
+            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * (0.6 + pulse * 0.4)})`;
+            ctx.lineWidth = 1 + pulse * 0.5;
             ctx.stroke();
           }
         }
