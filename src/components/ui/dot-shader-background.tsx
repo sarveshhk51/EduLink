@@ -1,22 +1,30 @@
 'use client'
 
-import { useMemo, useEffect, useCallback } from 'react'
+import { useCallback, useMemo, useEffect, useState } from 'react'
 import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import { shaderMaterial, useTrailTexture } from '@react-three/drei'
 import * as THREE from 'three'
+
+type DotScreenShaderProps = {
+  /**
+   * Use fixed positioning (full viewport) or absolute (fill nearest relative parent).
+   * Default: true (fixed)
+   */
+  fixed?: boolean
+  className?: string
+}
 
 const DotMaterial = shaderMaterial(
   {
     time: 0,
     resolution: new THREE.Vector2(),
-    dotColor: new THREE.Color('#FFFFFF'),
-    bgColor: new THREE.Color('#0a0a1a'),
+    dotColor: new THREE.Color('white'),
+    bgColor: new THREE.Color('black'),
     mouseTrail: null,
     mousePos: new THREE.Vector2(0.5, 0.5),
-    render: 0,
     rotation: 0,
-    gridSize: 50,
-    dotOpacity: 0.08
+    gridSize: 80,
+    dotOpacity: 0.12,
   },
   /* glsl */ `
     void main() {
@@ -25,7 +33,6 @@ const DotMaterial = shaderMaterial(
   `,
   /* glsl */ `
     uniform float time;
-    uniform int render;
     uniform vec2 resolution;
     uniform vec3 dotColor;
     uniform vec3 bgColor;
@@ -36,10 +43,10 @@ const DotMaterial = shaderMaterial(
     uniform float dotOpacity;
 
     vec2 rotate(vec2 uv, float angle) {
-        float s = sin(angle);
-        float c = cos(angle);
-        mat2 rotationMatrix = mat2(c, -s, s, c);
-        return rotationMatrix * (uv - 0.5) + 0.5;
+      float s = sin(angle);
+      float c = cos(angle);
+      mat2 m = mat2(c, -s, s, c);
+      return m * (uv - 0.5) + 0.5;
     }
 
     vec2 coverUv(vec2 uv) {
@@ -49,7 +56,7 @@ const DotMaterial = shaderMaterial(
     }
 
     float sdfCircle(vec2 p, float r) {
-        return length(p - 0.5) - r;
+      return length(p - 0.5) - r;
     }
 
     void main() {
@@ -58,52 +65,35 @@ const DotMaterial = shaderMaterial(
 
       vec2 rotatedUv = rotate(uv, rotation);
 
-      // Create a grid - responsive gridSize based on resolution
+      // Responsive grid density based on viewport resolution
       float responsiveGrid = gridSize * min(resolution.x, resolution.y) / 1000.0;
-      responsiveGrid = clamp(responsiveGrid, 30.0, 120.0);
-      
-      vec2 gridUv = fract(rotatedUv * responsiveGrid);
-      vec2 gridUvCenterInScreenCoords = rotate((floor(rotatedUv * responsiveGrid) + 0.5) / responsiveGrid, -rotation);
+      responsiveGrid = clamp(responsiveGrid, 40.0, 140.0);
 
-      // Calculate distance from the center of each cell
-      float baseDot = sdfCircle(gridUv, 0.25);
+      vec2 cellUv = fract(rotatedUv * responsiveGrid);
+      vec2 cellCenterUv = rotate((floor(rotatedUv * responsiveGrid) + 0.5) / responsiveGrid, -rotation);
 
-      // Full screen coverage - remove masking for full page effect
-      float screenMask = 1.0;
-      
-      // Mouse proximity effect
+      // Animated wave
+      float wave = sin(length(uv - 0.5) * 14.0 - time * 1.6) * 0.5 + 0.5;
+
+      // Trail + mouse proximity
+      float trail = texture2D(mouseTrail, cellCenterUv).r;
       float mouseDist = length(uv - mousePos);
-      float mouseGlow = smoothstep(0.4, 0.0, mouseDist);
-      
-      // Animated wave from center
-      float waveTime = time * 1.5;
-      float wave = sin(length(uv - 0.5) * 15.0 - waveTime) * 0.5 + 0.5;
-      
-      // Mouse trail effect
-      float mouseInfluence = texture2D(mouseTrail, gridUvCenterInScreenCoords).r;
-      
-      // Combined scale influence from mouse trail and proximity
-      float scaleInfluence = max(mouseInfluence * 0.8, mouseGlow * 0.6) + wave * 0.15;
+      float mouseProx = smoothstep(0.55, 0.0, mouseDist);
 
-      // Dynamic dot size based on position and mouse
-      float baseDotSize = 0.15 + wave * 0.05;
-      float dotSize = baseDotSize * (1.0 + scaleInfluence * 0.8);
+      float influence = max(trail * 0.9, mouseProx * 0.7) + wave * 0.12;
 
-      float sdfDot = sdfCircle(gridUv, dotSize);
-      float smoothDot = smoothstep(0.02, 0.0, sdfDot);
+      float dotSize = (0.14 + wave * 0.05) * (1.0 + influence * 0.9);
+      float sdf = sdfCircle(cellUv, dotSize);
+      float dot = smoothstep(0.02, 0.0, sdf);
 
-      // Opacity influenced by mouse proximity and trail
-      float opacityInfluence = max(mouseInfluence * 40.0, mouseGlow * 3.0) + wave * 0.3;
+      float glow = smoothstep(dotSize + 0.10, dotSize, length(cellUv - 0.5)) * mouseProx * 0.55;
 
-      // Create glow effect around dots near mouse
-      float glowRadius = dotSize + 0.1;
-      float glow = smoothstep(glowRadius, dotSize, length(gridUv - 0.5)) * mouseGlow * 0.5;
+      float opacityBoost = 1.0 + max(trail * 35.0, mouseProx * 2.8) + wave * 0.25;
 
-      // Mix background color with dot color
-      vec3 dotWithGlow = dotColor * (1.0 + glow);
-      vec3 composition = mix(bgColor, dotWithGlow, smoothDot * dotOpacity * (1.0 + opacityInfluence) + glow * 0.3);
+      vec3 dcol = dotColor * (1.0 + glow);
+      vec3 col = mix(bgColor, dcol, dot * dotOpacity * opacityBoost + glow * 0.25);
 
-      gl_FragColor = vec4(composition, 1.0);
+      gl_FragColor = vec4(col, 1.0);
 
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -114,45 +104,58 @@ const DotMaterial = shaderMaterial(
 function Scene() {
   const size = useThree((s) => s.size)
   const viewport = useThree((s) => s.viewport)
-  
-  const rotation = 0
-  const gridSize = 80
-
-  const themeColors = {
-    dotColor: '#f59e0b', // amber-500 for brand consistency
-    bgColor: '#0a0a1a',
-    dotOpacity: 0.12
-  }
 
   const [trail, onMove] = useTrailTexture({
     size: 512,
     radius: 0.15,
-    maxAge: 500,
+    maxAge: 520,
     interpolate: 1,
     ease: function easeInOutCirc(x: number) {
-      return x < 0.5 ? (1 - Math.sqrt(1 - Math.pow(2 * x, 2))) / 2 : (Math.sqrt(1 - Math.pow(-2 * x + 2, 2)) + 1) / 2
-    }
+      return x < 0.5
+        ? (1 - Math.sqrt(1 - Math.pow(2 * x, 2))) / 2
+        : (Math.sqrt(1 - Math.pow(-2 * x + 2, 2)) + 1) / 2
+    },
   })
 
-  const dotMaterial = useMemo(() => {
-    const mat = new DotMaterial()
-    mat.uniforms.dotColor.value.setHex(parseInt(themeColors.dotColor.replace('#', ''), 16))
-    mat.uniforms.bgColor.value.setHex(parseInt(themeColors.bgColor.replace('#', ''), 16))
-    mat.uniforms.dotOpacity.value = themeColors.dotOpacity
-    return mat
-  }, [])
+  const mat = useMemo(() => new DotMaterial(), [])
+
+  // Pull colors from the design system (HSL CSS variables)
+  useEffect(() => {
+    const root = document.documentElement
+    const style = getComputedStyle(root)
+
+    const primary = style.getPropertyValue('--primary').trim() // e.g. "45 93% 58%"
+    const background = style.getPropertyValue('--background').trim() // e.g. "222 47% 11%"
+
+    const toThreeHsl = (token: string) => {
+      const [h, s, l] = token.split(/\s+/)
+      if (!h || !s || !l) return null
+      return `hsl(${h}, ${s}, ${l})`
+    }
+
+    const primaryHsl = toThreeHsl(primary)
+    const bgHsl = toThreeHsl(background)
+
+    if (primaryHsl) mat.uniforms.dotColor.value = new THREE.Color(primaryHsl)
+    if (bgHsl) mat.uniforms.bgColor.value = new THREE.Color(bgHsl)
+
+    // slightly stronger on auth pages
+    mat.uniforms.dotOpacity.value = 0.14
+  }, [mat])
 
   useFrame((state) => {
-    dotMaterial.uniforms.time.value = state.clock.elapsedTime
+    mat.uniforms.time.value = state.clock.elapsedTime
   })
 
-  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
-    onMove(e)
-    // Update mouse position uniform for glow effect
-    const x = (e.uv?.x ?? 0.5)
-    const y = (e.uv?.y ?? 0.5)
-    dotMaterial.uniforms.mousePos.value.set(x, y)
-  }, [onMove, dotMaterial])
+  const handlePointerMove = useCallback(
+    (e: ThreeEvent<PointerEvent>) => {
+      onMove(e)
+      const x = e.uv?.x ?? 0.5
+      const y = e.uv?.y ?? 0.5
+      mat.uniforms.mousePos.value.set(x, y)
+    },
+    [onMove, mat]
+  )
 
   const scale = Math.max(viewport.width, viewport.height) / 2
 
@@ -160,28 +163,36 @@ function Scene() {
     <mesh scale={[scale * 2, scale * 2, 1]} onPointerMove={handlePointerMove}>
       <planeGeometry />
       <primitive
-        object={dotMaterial}
+        object={mat}
         attach="material"
         resolution={[size.width * viewport.dpr, size.height * viewport.dpr]}
         mouseTrail={trail}
-        rotation={rotation}
-        gridSize={gridSize}
+        rotation={0}
+        gridSize={80}
       />
     </mesh>
   )
 }
 
-export const DotScreenShader = () => {
+export const DotScreenShader = ({ fixed = true, className }: DotScreenShaderProps) => {
+  const [eventSource, setEventSource] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    setEventSource(document.body)
+  }, [])
+
+  const containerClass = fixed
+    ? 'fixed inset-0 z-0'
+    : 'absolute inset-0 z-0'
+
   return (
-    <div className="fixed inset-0 w-full h-full" style={{ zIndex: -1 }}>
+    <div className={[containerClass, className].filter(Boolean).join(' ')}>
       <Canvas
         className="w-full h-full"
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-        gl={{
-          antialias: true,
-          alpha: false,
-          powerPreference: 'high-performance',
-        }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+        eventSource={eventSource ?? undefined}
+        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        dpr={[1, 2]}
         resize={{ scroll: false, debounce: { scroll: 50, resize: 0 } }}
       >
         <Scene />

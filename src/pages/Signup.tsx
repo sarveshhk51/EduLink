@@ -51,7 +51,7 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-4">
+    <div className="min-h-screen relative overflow-hidden bg-background/0 flex items-center justify-center p-4">
       <DotScreenShader />
       
       {/* Back Button */}
