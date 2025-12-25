@@ -51,7 +51,7 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 relative flex items-center justify-center p-4">
+    <div className="min-h-screen relative flex items-center justify-center p-4">
       <NeuralNetworkBackground />
       
       {/* Back Button */}
