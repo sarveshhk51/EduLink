@@ -47,21 +47,21 @@ export function NeuralNetworkBackground() {
       const pulse = Math.sin(time * 0.002 + node.pulsePhase) * 0.5 + 0.5;
       const alpha = 0.3 + pulse * 0.4;
 
-      // Glow effect - using cyan/blue tones
+      // Glow effect - using dark blue tones
       const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.radius * 4);
-      gradient.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
-      gradient.addColorStop(0.5, `rgba(14, 165, 233, ${alpha * 0.5})`);
-      gradient.addColorStop(1, "rgba(14, 165, 233, 0)");
+      gradient.addColorStop(0, `rgba(96, 165, 250, ${alpha})`);
+      gradient.addColorStop(0.5, `rgba(59, 130, 246, ${alpha * 0.5})`);
+      gradient.addColorStop(1, "rgba(37, 99, 235, 0)");
 
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius * 4, 0, Math.PI * 2);
       ctx.fillStyle = gradient;
       ctx.fill();
 
-      // Core - bright cyan
+      // Core - bright blue
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(125, 211, 252, ${alpha + 0.2})`;
+      ctx.fillStyle = `rgba(147, 197, 253, ${alpha + 0.2})`;
       ctx.fill();
     };
 
@@ -76,13 +76,13 @@ export function NeuralNetworkBackground() {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            const alpha = (1 - distance / connectionDistance) * 0.3;
+            const alpha = (1 - distance / connectionDistance) * 0.4;
             const pulse = Math.sin(time * 0.001 + i * 0.1) * 0.5 + 0.5;
 
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * (0.5 + pulse * 0.5)})`;
+            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * (0.5 + pulse * 0.5)})`;
             ctx.lineWidth = 0.5 + pulse * 0.5;
             ctx.stroke();
           }
