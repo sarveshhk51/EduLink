@@ -43,6 +43,11 @@ interface Section {
   description: string | null;
 }
 
+interface Profile {
+  full_name: string | null;
+  email: string;
+}
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
   activeRoute: string;
@@ -57,10 +62,14 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(true);
   const [sections, setSections] = useState<Section[]>([]);
+  const [userProfile, setUserProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetchSections();
-  }, []);
+    if (user) {
+      fetchUserProfile();
+    }
+  }, [user]);
 
   const fetchSections = async () => {
     const { data } = await supabase
@@ -69,6 +78,17 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .order("name");
     
     if (data) setSections(data);
+  };
+
+  const fetchUserProfile = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", user.id)
+      .maybeSingle();
+    
+    if (data) setUserProfile(data);
   };
 
   const handleSignOut = async () => {
@@ -102,9 +122,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
         animate={{ x: sidebarOpen ? 0 : -280 }}
         className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300 overflow-y-auto`}
       >
-        {/* Logo */}
+        {/* Logo - Static, no navigation */}
         <div className="p-4 border-b border-white/10">
-          <Link to="/dashboard" className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/30 flex-shrink-0">
               <GraduationCap className="w-6 h-6 text-slate-900" />
             </div>
@@ -113,7 +133,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 EduLink
               </span>
             )}
-          </Link>
+          </div>
         </div>
 
         {/* Collapse Toggle Button - Desktop */}
@@ -236,11 +256,11 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
                 <span className="text-amber-400 font-bold">
-                  {user?.email?.charAt(0).toUpperCase() || "U"}
+                  {userProfile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-white font-medium truncate">{user?.email}</p>
+                <p className="text-white font-medium truncate">{userProfile?.full_name || user?.email}</p>
                 <p className="text-slate-500 text-sm">Student</p>
               </div>
             </div>
