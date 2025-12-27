@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
-import { MessageSquare, Clock, X, ChevronDown, CheckCircle2, Plus, Send, Reply } from "lucide-react";
+import { MessageSquare, Clock, X, ChevronDown, CheckCircle2, Plus, Send, Reply, Trash2, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { SuccessPopup } from "@/components/SuccessPopup";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,21 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+interface Profile {
+  full_name: string | null;
+  email: string;
+}
 
 interface Answer {
   id: string;
@@ -24,6 +40,7 @@ interface Answer {
   doubt_id: string;
   created_at: string;
   is_verified: string;
+  profile?: Profile | null;
 }
 
 interface Doubt {
@@ -35,6 +52,7 @@ interface Doubt {
   created_at: string;
   answer_count: number;
   logic_verified: string;
+  profile?: Profile | null;
 }
 
 interface Section {
@@ -63,6 +81,33 @@ const SectionDoubts = () => {
   const [showAnswerForm, setShowAnswerForm] = useState<string | null>(null);
   const [newAnswerContent, setNewAnswerContent] = useState("");
   const [submittingAnswer, setSubmittingAnswer] = useState(false);
+
+  // Success popup
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // Delete dialogs
+  const [deleteDoubtId, setDeleteDoubtId] = useState<string | null>(null);
+  const [deleteAnswerId, setDeleteAnswerId] = useState<{ id: string; doubtId: string } | null>(null);
+
+  // Profiles cache
+  const [profilesCache, setProfilesCache] = useState<Record<string, Profile>>({});
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    if (profilesCache[userId]) return profilesCache[userId];
+    
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", userId)
+      .maybeSingle();
+    
+    if (data) {
+      setProfilesCache(prev => ({ ...prev, [userId]: data }));
+      return data;
+    }
+    return null;
+  }, [profilesCache]);
 
   useEffect(() => {
     if (!user) {
@@ -106,10 +151,14 @@ const SectionDoubts = () => {
             schema: 'public',
             table: 'answers'
           },
-          (payload) => {
+          async (payload) => {
             if (payload.eventType === 'INSERT') {
               const newAnswer = payload.new as Answer;
-              fetchAnswerWithProfile(newAnswer.id, newAnswer.doubt_id);
+              const profile = await fetchProfile(newAnswer.user_id);
+              setAnswers(prev => ({
+                ...prev,
+                [newAnswer.doubt_id]: [...(prev[newAnswer.doubt_id] || []), { ...newAnswer, profile }]
+              }));
             } else if (payload.eventType === 'UPDATE') {
               const updatedAnswer = payload.new as Answer;
               setAnswers(prev => ({
@@ -134,22 +183,7 @@ const SectionDoubts = () => {
         supabase.removeChannel(answersChannel);
       };
     }
-  }, [user, navigate, sectionId]);
-
-  const fetchAnswerWithProfile = async (answerId: string, doubtId: string) => {
-    const { data } = await supabase
-      .from("answers")
-      .select(`*`)
-      .eq("id", answerId)
-      .maybeSingle();
-    
-    if (data) {
-      setAnswers(prev => ({
-        ...prev,
-        [doubtId]: [...(prev[doubtId] || []), data as Answer]
-      }));
-    }
-  };
+  }, [user, navigate, sectionId, fetchProfile]);
 
   const fetchSection = async () => {
     if (!sectionId) return;
@@ -172,7 +206,16 @@ const SectionDoubts = () => {
       .eq("section_id", sectionId)
       .order("created_at", { ascending: false });
 
-    if (data) setDoubts(data);
+    if (data) {
+      // Fetch profiles for all doubts
+      const doubtsWithProfiles = await Promise.all(
+        data.map(async (doubt) => {
+          const profile = await fetchProfile(doubt.user_id);
+          return { ...doubt, profile };
+        })
+      );
+      setDoubts(doubtsWithProfiles);
+    }
     setLoading(false);
   };
 
@@ -184,7 +227,14 @@ const SectionDoubts = () => {
       .order("created_at", { ascending: true });
 
     if (data) {
-      setAnswers(prev => ({ ...prev, [doubtId]: data }));
+      // Fetch profiles for all answers
+      const answersWithProfiles = await Promise.all(
+        data.map(async (answer) => {
+          const profile = await fetchProfile(answer.user_id);
+          return { ...answer, profile };
+        })
+      );
+      setAnswers(prev => ({ ...prev, [doubtId]: answersWithProfiles }));
     }
   };
 
@@ -209,10 +259,8 @@ const SectionDoubts = () => {
         variant: "destructive"
       });
     } else {
-      toast({
-        title: "Success!",
-        description: "Your doubt has been posted."
-      });
+      setSuccessMessage("Doubt posted successfully!");
+      setShowSuccess(true);
       setNewDoubtTitle("");
       setNewDoubtContent("");
       setShowNewDoubt(false);
@@ -241,15 +289,53 @@ const SectionDoubts = () => {
         variant: "destructive"
       });
     } else {
-      toast({
-        title: "Success!",
-        description: "Your answer has been posted."
-      });
+      setSuccessMessage("Answer posted successfully!");
+      setShowSuccess(true);
       setNewAnswerContent("");
       setShowAnswerForm(null);
     }
     
     setSubmittingAnswer(false);
+  };
+
+  const handleDeleteDoubt = async () => {
+    if (!deleteDoubtId) return;
+    
+    const { error } = await supabase
+      .from("doubts")
+      .delete()
+      .eq("id", deleteDoubtId);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete the doubt.",
+        variant: "destructive"
+      });
+    } else {
+      toast({ title: "Deleted", description: "Your doubt has been removed." });
+    }
+    setDeleteDoubtId(null);
+  };
+
+  const handleDeleteAnswer = async () => {
+    if (!deleteAnswerId) return;
+    
+    const { error } = await supabase
+      .from("answers")
+      .delete()
+      .eq("id", deleteAnswerId.id);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete the answer.",
+        variant: "destructive"
+      });
+    } else {
+      toast({ title: "Deleted", description: "Your answer has been removed." });
+    }
+    setDeleteAnswerId(null);
   };
 
   const handleDoubtClick = (doubtId: string) => {
@@ -401,8 +487,26 @@ const SectionDoubts = () => {
                                   <Clock className="w-3 h-3" />
                                   {new Date(doubt.created_at).toLocaleDateString()}
                                 </span>
-                                <span>Posted by a student</span>
+                                <span className="flex items-center gap-1">
+                                  <User className="w-3 h-3" />
+                                  Asked by {doubt.profile?.full_name || "Anonymous"}
+                                </span>
                               </div>
+                              {/* Delete button for own doubts */}
+                              {user?.id === doubt.user_id && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDeleteDoubtId(doubt.id);
+                                  }}
+                                  className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-1" />
+                                  Delete Doubt
+                                </Button>
+                              )}
                             </motion.div>
                           ) : (
                             <p className="text-slate-400 text-sm line-clamp-2">
@@ -520,11 +624,15 @@ const SectionDoubts = () => {
                               >
                                 <div className="flex items-start gap-3">
                                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                                    <span className="text-amber-400 text-sm font-bold">S</span>
+                                    <span className="text-amber-400 text-sm font-bold">
+                                      {answer.profile?.full_name?.charAt(0).toUpperCase() || "A"}
+                                    </span>
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <span className="text-white font-medium text-sm">Student</span>
+                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                      <span className="text-white font-medium text-sm">
+                                        {answer.profile?.full_name || "Anonymous"}
+                                      </span>
                                       {answer.is_verified === "verified" && (
                                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-500/20 text-green-400 flex items-center gap-1">
                                           <CheckCircle2 className="w-3 h-3" />
@@ -534,6 +642,18 @@ const SectionDoubts = () => {
                                       <span className="text-slate-500 text-xs">
                                         {new Date(answer.created_at).toLocaleDateString()}
                                       </span>
+                                      {/* Delete button for own answers */}
+                                      {user?.id === answer.user_id && (
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setDeleteAnswerId({ id: answer.id, doubtId: doubt.id });
+                                          }}
+                                          className="ml-auto p-1 rounded hover:bg-red-500/20 text-slate-500 hover:text-red-400 transition-colors"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
                                     </div>
                                     <p className="text-slate-300 text-sm whitespace-pre-wrap">{answer.content}</p>
                                   </div>
@@ -575,6 +695,60 @@ const SectionDoubts = () => {
           </div>
         )}
       </div>
+
+      {/* Success Popup */}
+      <SuccessPopup
+        isOpen={showSuccess}
+        title="Success!"
+        message={successMessage}
+        onClose={() => setShowSuccess(false)}
+      />
+
+      {/* Delete Doubt Dialog */}
+      <AlertDialog open={!!deleteDoubtId} onOpenChange={() => setDeleteDoubtId(null)}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Doubt?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              This action cannot be undone. This will permanently delete your doubt and all its answers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteDoubt}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Answer Dialog */}
+      <AlertDialog open={!!deleteAnswerId} onOpenChange={() => setDeleteAnswerId(null)}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Answer?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              This action cannot be undone. This will permanently delete your answer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAnswer}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardLayout>
   );
 };

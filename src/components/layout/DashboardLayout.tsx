@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { 
   GraduationCap, 
   Home, 
@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { NavLink } from "react-router-dom";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,7 +61,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
-  const [sectionsOpen, setSectionsOpen] = useState(true);
+  const [dashboardOpen, setDashboardOpen] = useState(true);
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
 
@@ -106,12 +107,6 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
     }
   };
 
-  const sidebarItems = [
-    { icon: Home, label: "Dashboard", path: "/dashboard" },
-    { icon: MessageSquare, label: "My Doubts", path: "/my-doubts" },
-    { icon: Award, label: "Leaderboard", path: "/leaderboard" },
-  ];
-
   const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
@@ -150,33 +145,26 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
 
         {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2">
-          {sidebarItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                activeRoute === item.path
-                  ? "bg-amber-500/20 text-amber-400"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-              title={sidebarCollapsed ? item.label : undefined}
-            >
-              <item.icon className="w-5 h-5 flex-shrink-0" />
-              {!sidebarCollapsed && <span className="font-medium">{item.label}</span>}
-            </Link>
-          ))}
-
-          {/* Sections Collapsible */}
-          {!sidebarCollapsed && (
-            <Collapsible open={sectionsOpen} onOpenChange={setSectionsOpen} className="mt-6">
-              <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 text-slate-400 hover:text-white transition-colors">
-                <span className="text-xs uppercase tracking-wider font-semibold">Sections</span>
-                <motion.div
-                  animate={{ rotate: sectionsOpen ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </motion.div>
+          {/* Dashboard Collapsible with Sections */}
+          {!sidebarCollapsed ? (
+            <Collapsible open={dashboardOpen} onOpenChange={setDashboardOpen}>
+              <CollapsibleTrigger className="w-full">
+                <div className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all ${
+                  activeRoute === "/dashboard"
+                    ? "bg-amber-500/20 text-amber-400"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}>
+                  <div className="flex items-center gap-3">
+                    <Home className="w-5 h-5 flex-shrink-0" />
+                    <span className="font-medium">Dashboard</span>
+                  </div>
+                  <motion.div
+                    animate={{ rotate: dashboardOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </motion.div>
+                </div>
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <AnimatePresence>
@@ -184,7 +172,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="space-y-1 mt-2"
+                    className="space-y-1 mt-2 ml-4"
                   >
                     {sections.map((section, index) => {
                       const IconComponent = getIconComponent(section.icon);
@@ -197,7 +185,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: index * 0.05 }}
                         >
-                          <Link
+                          <NavLink
                             to={`/section/${section.id}`}
                             className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
                               isActive
@@ -211,7 +199,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                             />
                             <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
                             <span className="text-sm font-medium">{section.name}</span>
-                          </Link>
+                          </NavLink>
                         </motion.div>
                       );
                     })}
@@ -219,17 +207,57 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 </AnimatePresence>
               </CollapsibleContent>
             </Collapsible>
+          ) : (
+            <NavLink
+              to="/dashboard"
+              className={`flex items-center justify-center p-3 rounded-xl transition-all ${
+                activeRoute === "/dashboard"
+                  ? "bg-amber-500/20 text-amber-400"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
+              }`}
+              title="Dashboard"
+            >
+              <Home className="w-5 h-5" />
+            </NavLink>
           )}
+
+          {/* My Doubts */}
+          <NavLink
+            to="/my-doubts"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              activeRoute === "/my-doubts"
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "My Doubts" : undefined}
+          >
+            <MessageSquare className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">My Doubts</span>}
+          </NavLink>
+
+          {/* Leaderboard */}
+          <NavLink
+            to="/leaderboard"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              activeRoute === "/leaderboard"
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "Leaderboard" : undefined}
+          >
+            <Award className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
+          </NavLink>
 
           {/* Collapsed sections view */}
           {sidebarCollapsed && (
-            <div className="mt-6 space-y-2">
+            <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
               {sections.map((section) => {
                 const IconComponent = getIconComponent(section.icon);
                 const isActive = activeRoute === `/section/${section.id}`;
                 
                 return (
-                  <Link
+                  <NavLink
                     key={section.id}
                     to={`/section/${section.id}`}
                     className={`flex items-center justify-center p-3 rounded-xl transition-all ${
@@ -243,7 +271,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                       className="w-5 h-5" 
                       style={{ color: section.color }} 
                     />
-                  </Link>
+                  </NavLink>
                 );
               })}
             </div>
