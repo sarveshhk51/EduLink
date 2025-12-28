@@ -12,20 +12,45 @@ interface RedeemPointsProps {
   onPointsUpdate: () => void;
 }
 
-type RedemptionStatus = 'pending' | 'scanned' | 'confirmed' | 'cancelled';
-
 export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpdate }) => {
   const { user } = useAuth();
   const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [redemptionId, setRedemptionId] = useState<string | null>(null);
   const [qrCode, setQrCode] = useState<string | null>(null);
-  const [status, setStatus] = useState<RedemptionStatus>('pending');
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
 
   const POINTS_REQUIRED = 150;
   const canRedeem = points >= POINTS_REQUIRED;
+
+  // Check for pending redemption on load (for QR redirect flow)
+  useEffect(() => {
+    checkPendingRedemption();
+  }, [user]);
+
+  const checkPendingRedemption = async () => {
+    if (!user) return;
+
+    // Check if there's a pending/scanned redemption for this user
+    const { data } = await supabase
+      .from('redemptions')
+      .select('*')
+      .eq('user_id', user.id)
+      .in('status', ['pending', 'scanned'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (data) {
+      setRedemptionId(data.id);
+      setQrCode(data.qr_code);
+      if (data.status === 'scanned') {
+        setShowConfirmation(true);
+      }
+      setShowRedeemModal(true);
+    }
+  };
 
   // Listen for status changes on the redemption
   useEffect(() => {
@@ -42,8 +67,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
           filter: `id=eq.${redemptionId}`,
         },
         (payload) => {
-          const newStatus = payload.new.status as RedemptionStatus;
-          setStatus(newStatus);
+          const newStatus = payload.new.status as string;
           
           if (newStatus === 'scanned') {
             setShowConfirmation(true);
@@ -80,7 +104,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
 
     setRedemptionId(data.id);
     setQrCode(uniqueCode);
-    setStatus('pending');
+    setShowConfirmation(false);
     setShowRedeemModal(true);
   };
 
@@ -109,9 +133,12 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
         if (!pointsError) {
           setShowConfirmation(false);
           setShowRedeemModal(false);
+          setRedemptionId(null);
+          setQrCode(null);
           setIsProcessing(false);
           setShowSuccessPopup(true);
           onPointsUpdate();
+          return;
         }
       }
     } else {
@@ -120,29 +147,27 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
         .from('redemptions')
         .update({ status: 'cancelled' })
         .eq('id', redemptionId);
-
-      setShowConfirmation(false);
-      setShowRedeemModal(false);
-      setIsProcessing(false);
     }
-  };
 
-  const handleCloseModal = async () => {
-    if (redemptionId && status === 'pending') {
-      await supabase
-        .from('redemptions')
-        .update({ status: 'cancelled' })
-        .eq('id', redemptionId);
-    }
+    setShowConfirmation(false);
     setShowRedeemModal(false);
     setRedemptionId(null);
     setQrCode(null);
-    setStatus('pending');
-    setShowConfirmation(false);
+    setIsProcessing(false);
   };
 
-  // Generate vendor scan URL
-  const vendorScanUrl = qrCode ? `${window.location.origin}/vendor-scan?code=${qrCode}` : '';
+  const handleCloseModal = async () => {
+    if (redemptionId) {
+      // Keep redemption pending - user can come back later
+      // Only cancel if they explicitly say no
+    }
+    setShowRedeemModal(false);
+  };
+
+  // Generate QR URL that redirects to the user's account on edulink with the redemption code
+  const redemptionUrl = qrCode 
+    ? `${window.location.origin}/my-doubts?redeem=${qrCode}`
+    : '';
 
   return (
     <>
@@ -150,16 +175,16 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
       <motion.button
         onClick={handleStartRedemption}
         disabled={!canRedeem}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
+        className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
           canRedeem
             ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-900 hover:shadow-lg hover:shadow-amber-500/30 cursor-pointer'
             : 'bg-slate-700 text-slate-400 cursor-not-allowed'
         }`}
-        whileHover={canRedeem ? { scale: 1.05 } : {}}
-        whileTap={canRedeem ? { scale: 0.95 } : {}}
+        whileHover={canRedeem ? { scale: 1.02 } : {}}
+        whileTap={canRedeem ? { scale: 0.98 } : {}}
       >
         <Coffee className="w-5 h-5" />
-        <span>Redeem Coffee ({POINTS_REQUIRED} pts)</span>
+        <span>Redeem Coffee</span>
       </motion.button>
 
       {/* QR Code Modal */}
@@ -195,7 +220,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
                 {!showConfirmation ? (
                   <>
                     <p className="text-slate-400 text-center mb-6">
-                      Show this QR code to the canteen vendor to redeem your free coffee!
+                      Show this QR code to the canteen vendor. They will scan it to verify your voucher.
                     </p>
                     
                     {/* QR Code */}
@@ -206,7 +231,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
                       className="bg-white p-6 rounded-2xl mx-auto w-fit"
                     >
                       <QRCodeSVG 
-                        value={vendorScanUrl}
+                        value={redemptionUrl}
                         size={200}
                         level="H"
                         includeMargin
@@ -224,7 +249,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
                         <span>Waiting for vendor to scan...</span>
                       </div>
                       <p className="text-slate-500 text-sm mt-2">
-                        The vendor will scan this code to verify your voucher
+                        After the vendor scans, confirm if you received your coffee
                       </p>
                     </div>
                   </>

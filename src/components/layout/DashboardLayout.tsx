@@ -15,7 +15,8 @@ import {
   BookOpen,
   User,
   Sparkles,
-  Coins
+  Coins,
+  Shield
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,11 +68,13 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [dashboardOpen, setDashboardOpen] = useState(true);
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     fetchSections();
     if (user) {
       fetchUserProfile();
+      checkAdminStatus();
     }
   }, [user]);
 
@@ -93,6 +96,17 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .maybeSingle();
     
     if (data) setUserProfile(data);
+  };
+
+  const checkAdminStatus = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    setIsAdmin(!!data);
   };
 
   const handlePointsUpdate = () => {
@@ -255,6 +269,22 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             <Award className="w-5 h-5 flex-shrink-0" />
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
           </NavLink>
+
+          {/* Admin Panel - Only for admins */}
+          {isAdmin && (
+            <NavLink
+              to="/admin"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                activeRoute === "/admin"
+                  ? "bg-amber-500/20 text-amber-400"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
+              } ${sidebarCollapsed ? "justify-center" : ""}`}
+              title={sidebarCollapsed ? "Admin Panel" : undefined}
+            >
+              <Shield className="w-5 h-5 flex-shrink-0" />
+              {!sidebarCollapsed && <span className="font-medium">Admin Panel</span>}
+            </NavLink>
+          )}
 
           {/* Collapsed sections view */}
           {sidebarCollapsed && (
