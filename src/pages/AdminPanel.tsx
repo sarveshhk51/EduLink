@@ -51,20 +51,26 @@ const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'verified'>('pending');
 
   useEffect(() => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    checkAdminStatus();
-  }, [user, navigate]);
+    const checkAuth = async () => {
+      // Wait for auth to be determined
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        navigate("/login");
+        return;
+      }
+      
+      checkAdminStatus(session.user.id);
+    };
+    
+    checkAuth();
+  }, [navigate]);
 
-  const checkAdminStatus = async () => {
-    if (!user) return;
-
+  const checkAdminStatus = async (userId: string) => {
     const { data } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .eq("role", "admin")
       .maybeSingle();
 
@@ -133,12 +139,23 @@ const AdminPanel = () => {
   const handleVerifyAnswer = async (answerId: string, action: 'verify' | 'reject') => {
     setProcessingId(answerId);
 
-    const newStatus = action === 'verify' ? 'verified' : 'rejected';
-
-    const { error } = await supabase
-      .from("answers")
-      .update({ is_verified: newStatus })
-      .eq("id", answerId);
+    let error;
+    
+    if (action === 'verify') {
+      // Verify the answer
+      const result = await supabase
+        .from("answers")
+        .update({ is_verified: 'verified' })
+        .eq("id", answerId);
+      error = result.error;
+    } else {
+      // Reject = delete the answer entirely
+      const result = await supabase
+        .from("answers")
+        .delete()
+        .eq("id", answerId);
+      error = result.error;
+    }
 
     if (error) {
       toast({
@@ -151,7 +168,7 @@ const AdminPanel = () => {
         title: action === 'verify' ? "Answer Verified" : "Answer Rejected",
         description: action === 'verify' 
           ? "The student has been awarded 10 points!" 
-          : "The answer has been rejected."
+          : "The answer has been deleted."
       });
       fetchAnswers();
     }
@@ -373,7 +390,7 @@ const AdminPanel = () => {
               <AlertDialogDescription className="text-slate-400">
                 {confirmDialog?.action === 'verify' 
                   ? 'This will mark the answer as verified and award 10 points to the student.' 
-                  : 'This will mark the answer as rejected. The student will not receive any points.'}
+                  : 'This will permanently delete the answer. The student will not receive any points.'}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
