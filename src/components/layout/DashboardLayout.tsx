@@ -166,18 +166,28 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
 
         {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2">
-          {/* Dashboard Collapsible with Sections */}
+          {/* Dashboard Link */}
+          <NavLink
+            to="/dashboard"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              activeRoute === "/dashboard"
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "Dashboard" : undefined}
+          >
+            <Home className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Dashboard</span>}
+          </NavLink>
+
+          {/* Sections Collapsible */}
           {!sidebarCollapsed ? (
             <Collapsible open={dashboardOpen} onOpenChange={setDashboardOpen}>
               <CollapsibleTrigger className="w-full">
-                <div className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all ${
-                  activeRoute === "/dashboard"
-                    ? "bg-amber-500/20 text-amber-400"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
-                }`}>
+                <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5">
                   <div className="flex items-center gap-3">
-                    <Home className="w-5 h-5 flex-shrink-0" />
-                    <span className="font-medium">Dashboard</span>
+                    <BookOpen className="w-5 h-5 flex-shrink-0" />
+                    <span className="font-medium">Sections</span>
                   </div>
                   <motion.div
                     animate={{ rotate: dashboardOpen ? 180 : 0 }}
@@ -228,19 +238,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 </AnimatePresence>
               </CollapsibleContent>
             </Collapsible>
-          ) : (
-            <NavLink
-              to="/dashboard"
-              className={`flex items-center justify-center p-3 rounded-xl transition-all ${
-                activeRoute === "/dashboard"
-                  ? "bg-amber-500/20 text-amber-400"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-              title="Dashboard"
-            >
-              <Home className="w-5 h-5" />
-            </NavLink>
-          )}
+          ) : null}
 
           {/* My Doubts */}
           <NavLink
