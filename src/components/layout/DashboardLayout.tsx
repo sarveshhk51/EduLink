@@ -32,6 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { RedeemPoints } from "@/components/RedeemPoints";
+import { GradientBackground } from "@/components/GradientBackground";
 
 interface Section {
   id: string;
@@ -125,7 +126,8 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="min-h-screen bg-transparent flex relative">
+      <GradientBackground />
       {/* Sidebar */}
       <motion.aside
         initial={{ x: -280 }}
@@ -364,7 +366,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       {/* Main Content */}
       <div className="flex-1 min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-xl border-b border-white/10 px-6 py-4">
+        <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
