@@ -39,6 +39,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { RedeemPoints } from "@/components/RedeemPoints";
 import { useToast } from "@/hooks/use-toast";
+import { GradientBackground } from "@/components/GradientBackground";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -169,7 +170,8 @@ const Dashboard = () => {
   const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="min-h-screen bg-transparent flex relative">
+      <GradientBackground />
       {/* Sidebar */}
       <motion.aside
         initial={{ x: -280 }}
@@ -326,7 +328,7 @@ const Dashboard = () => {
       {/* Main Content */}
       <div className="flex-1 min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-xl border-b border-white/10 px-6 py-4">
+        <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 px-6 py-4">
           <div className="flex items-center justify-between gap-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
