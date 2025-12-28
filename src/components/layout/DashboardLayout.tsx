@@ -65,7 +65,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
-  const [dashboardOpen, setDashboardOpen] = useState(true);
+  const [sectionsOpen, setSectionsOpen] = useState(true);
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -182,7 +182,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
 
           {/* Sections Collapsible */}
           {!sidebarCollapsed ? (
-            <Collapsible open={dashboardOpen} onOpenChange={setDashboardOpen}>
+            <Collapsible open={sectionsOpen} onOpenChange={setSectionsOpen}>
               <CollapsibleTrigger className="w-full">
                 <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5">
                   <div className="flex items-center gap-3">
@@ -190,7 +190,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                     <span className="font-medium">Sections</span>
                   </div>
                   <motion.div
-                    animate={{ rotate: dashboardOpen ? 180 : 0 }}
+                    animate={{ rotate: sectionsOpen ? 180 : 0 }}
                     transition={{ duration: 0.2 }}
                   >
                     <ChevronDown className="w-4 h-4" />
