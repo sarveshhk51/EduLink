@@ -127,10 +127,6 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
                         className="w-72 h-auto"
                       />
                     </motion.div>
-
-                    <p className="text-slate-500 text-sm mt-4 text-center">
-                      Show this to the vendor and tap after scanning
-                    </p>
                   </>
                 ) : (
                   <motion.div
