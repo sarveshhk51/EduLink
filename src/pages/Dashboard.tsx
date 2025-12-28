@@ -16,7 +16,22 @@ import {
   CheckCircle2,
   Clock,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  List,
+  Beaker,
+  Calculator,
+  Code,
+  Cpu,
+  Database,
+  Globe,
+  Layers,
+  Lightbulb,
+  Microscope,
+  Palette,
+  PenTool,
+  Settings,
+  Zap,
+  LucideIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +63,23 @@ interface Doubt {
   profiles?: { full_name: string | null } | null;
 }
 
+interface Section {
+  id: string;
+  name: string;
+  color: string;
+  icon: string;
+}
+
+const iconMap: Record<string, LucideIcon> = {
+  BookOpen, Beaker, Calculator, Code, Cpu, Database, Globe, 
+  Layers, Lightbulb, Microscope, Palette, PenTool, Settings, Zap
+};
+
+const getIconComponent = (iconName: string | null): LucideIcon => {
+  if (!iconName) return BookOpen;
+  return iconMap[iconName] || BookOpen;
+};
+
 const Dashboard = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -60,6 +92,7 @@ const Dashboard = () => {
   const [stats, setStats] = useState({ totalDoubts: 0, answeredDoubts: 0 });
   const [userPoints, setUserPoints] = useState(0);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
     if (!user) {
@@ -69,7 +102,16 @@ const Dashboard = () => {
     fetchDoubts();
     fetchStats();
     fetchUserPoints();
+    fetchSections();
   }, [user, navigate]);
+
+  const fetchSections = async () => {
+    const { data } = await supabase
+      .from("sections")
+      .select("*")
+      .order("name");
+    if (data) setSections(data);
+  };
 
   const fetchDoubts = async () => {
     const { data, error } = await supabase
@@ -161,22 +203,75 @@ const Dashboard = () => {
         </button>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-2">
-          {sidebarItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                item.active
-                  ? "bg-amber-500/20 text-amber-400"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-              title={sidebarCollapsed ? item.label : undefined}
-            >
-              <item.icon className="w-5 h-5 flex-shrink-0" />
-              {!sidebarCollapsed && <span className="font-medium">{item.label}</span>}
-            </Link>
-          ))}
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+          {/* Dashboard */}
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all bg-amber-500/20 text-amber-400"
+            title={sidebarCollapsed ? "Dashboard" : undefined}
+          >
+            <Home className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Dashboard</span>}
+          </Link>
+
+          {/* Sections - Always Visible */}
+          {!sidebarCollapsed && (
+            <div>
+              <div className="flex items-center gap-3 px-4 py-3 text-slate-400">
+                <BookOpen className="w-5 h-5 flex-shrink-0" />
+                <span className="font-medium">Sections</span>
+              </div>
+              <div className="space-y-1 ml-4">
+                {sections.map((section) => {
+                  const IconComponent = getIconComponent(section.icon);
+                  return (
+                    <Link
+                      key={section.id}
+                      to={`/section/${section.id}`}
+                      className="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+                    >
+                      <div 
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: section.color }}
+                      />
+                      <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
+                      <span className="text-sm font-medium">{section.name}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* All Doubts */}
+          <Link
+            to="/sections"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+            title={sidebarCollapsed ? "All Doubts" : undefined}
+          >
+            <List className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">All Doubts</span>}
+          </Link>
+
+          {/* My Doubts */}
+          <Link
+            to="/my-doubts"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+            title={sidebarCollapsed ? "My Doubts" : undefined}
+          >
+            <MessageSquare className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">My Doubts</span>}
+          </Link>
+
+          {/* Leaderboard */}
+          <Link
+            to="/leaderboard"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+            title={sidebarCollapsed ? "Leaderboard" : undefined}
+          >
+            <Award className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
+          </Link>
         </nav>
 
         {/* User Section */}
