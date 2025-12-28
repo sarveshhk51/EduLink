@@ -11,7 +11,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   BookOpen,
   User,
   Sparkles,
@@ -32,11 +31,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { RedeemPoints } from "@/components/RedeemPoints";
 
 interface Section {
@@ -65,7 +59,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
-  const [sectionsOpen, setSectionsOpen] = useState(true);
+  
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -180,64 +174,45 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Dashboard</span>}
           </NavLink>
 
-          {/* Sections Collapsible */}
+          {/* Sections - Always Visible */}
           {!sidebarCollapsed ? (
-            <Collapsible open={sectionsOpen} onOpenChange={setSectionsOpen}>
-              <CollapsibleTrigger className="w-full">
-                <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5">
-                  <div className="flex items-center gap-3">
-                    <BookOpen className="w-5 h-5 flex-shrink-0" />
-                    <span className="font-medium">Sections</span>
-                  </div>
-                  <motion.div
-                    animate={{ rotate: sectionsOpen ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </motion.div>
-                </div>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <AnimatePresence>
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="space-y-1 mt-2 ml-4"
-                  >
-                    {sections.map((section, index) => {
-                      const IconComponent = getIconComponent(section.icon);
-                      const isActive = activeRoute === `/section/${section.id}`;
-                      
-                      return (
-                        <motion.div
-                          key={section.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                        >
-                          <NavLink
-                            to={`/section/${section.id}`}
-                            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
-                              isActive
-                                ? "bg-white/10 text-white"
-                                : "text-slate-400 hover:text-white hover:bg-white/5"
-                            }`}
-                          >
-                            <div 
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{ backgroundColor: section.color }}
-                            />
-                            <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
-                            <span className="text-sm font-medium">{section.name}</span>
-                          </NavLink>
-                        </motion.div>
-                      );
-                    })}
-                  </motion.div>
-                </AnimatePresence>
-              </CollapsibleContent>
-            </Collapsible>
+            <div>
+              <div className="flex items-center gap-3 px-4 py-3 text-slate-400">
+                <BookOpen className="w-5 h-5 flex-shrink-0" />
+                <span className="font-medium">Sections</span>
+              </div>
+              <div className="space-y-1 ml-4">
+                {sections.map((section, index) => {
+                  const IconComponent = getIconComponent(section.icon);
+                  const isActive = activeRoute === `/section/${section.id}`;
+                  
+                  return (
+                    <motion.div
+                      key={section.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                    >
+                      <NavLink
+                        to={`/section/${section.id}`}
+                        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
+                          isActive
+                            ? "bg-white/10 text-white"
+                            : "text-slate-400 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        <div 
+                          className="w-2 h-2 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: section.color }}
+                        />
+                        <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
+                        <span className="text-sm font-medium">{section.name}</span>
+                      </NavLink>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
 
           {/* My Doubts */}
