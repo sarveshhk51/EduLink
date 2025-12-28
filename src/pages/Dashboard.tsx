@@ -178,7 +178,7 @@ const Dashboard = () => {
       >
         {/* Logo */}
         <div className="p-4 border-b border-white/10">
-          <Link to="/dashboard" className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/30 flex-shrink-0">
               <GraduationCap className="w-6 h-6 text-slate-900" />
             </div>
@@ -187,7 +187,7 @@ const Dashboard = () => {
                 EduLink
               </span>
             )}
-          </Link>
+          </div>
         </div>
 
         {/* Collapse Toggle Button - Desktop */}
