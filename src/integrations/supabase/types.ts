@@ -103,6 +103,7 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          points: number
           updated_at: string
         }
         Insert: {
@@ -111,6 +112,7 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          points?: number
           updated_at?: string
         }
         Update: {
@@ -119,7 +121,38 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          points?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      redemptions: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          points_used: number
+          qr_code: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          points_used?: number
+          qr_code: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          points_used?: number
+          qr_code?: string
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
