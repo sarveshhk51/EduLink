@@ -6,8 +6,8 @@ import {
   Home, 
   BookOpen, 
   MessageSquare, 
-  Award, 
-  Coffee, 
+  Award,
+  Coins,
   LogOut, 
   Menu,
   X,
@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { RedeemPoints } from "@/components/RedeemPoints";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -56,7 +57,8 @@ const Dashboard = () => {
   const [doubts, setDoubts] = useState<Doubt[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [stats, setStats] = useState({ totalDoubts: 0, answeredDoubts: 0, points: 0 });
+  const [stats, setStats] = useState({ totalDoubts: 0, answeredDoubts: 0 });
+  const [userPoints, setUserPoints] = useState(0);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ const Dashboard = () => {
     }
     fetchDoubts();
     fetchStats();
+    fetchUserPoints();
   }, [user, navigate]);
 
   const fetchDoubts = async () => {
@@ -92,8 +95,17 @@ const Dashboard = () => {
     setStats({
       totalDoubts: totalDoubts || 0,
       answeredDoubts: answeredDoubts || 0,
-      points: 0,
     });
+  };
+
+  const fetchUserPoints = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("profiles")
+      .select("points")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (data) setUserPoints(data.points);
   };
 
   const handleSignOut = async () => {
@@ -290,15 +302,18 @@ const Dashboard = () => {
               transition={{ delay: 0.2 }}
               className="bg-slate-900/50 rounded-2xl p-6 border border-white/10"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                  <Coffee className="w-6 h-6 text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-slate-400 text-sm">Coffee Vouchers</p>
-                  <p className="text-2xl font-bold text-white">0</p>
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                    <Coins className="w-6 h-6 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="text-slate-400 text-sm">Your Points</p>
+                    <p className="text-2xl font-bold text-white">{userPoints}</p>
+                  </div>
                 </div>
               </div>
+              <RedeemPoints points={userPoints} onPointsUpdate={fetchUserPoints} />
             </motion.div>
           </div>
 

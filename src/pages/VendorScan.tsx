@@ -39,7 +39,7 @@ const VendorScan = () => {
       .from('redemptions')
       .select('*')
       .eq('qr_code', qrCode)
-      .single();
+      .maybeSingle();
 
     if (error || !data) {
       setStatus('invalid');
@@ -61,7 +61,7 @@ const VendorScan = () => {
       .from('profiles')
       .select('full_name, email')
       .eq('id', data.user_id)
-      .single();
+      .maybeSingle();
 
     setRedemption({
       ...data,
