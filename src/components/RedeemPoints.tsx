@@ -101,13 +101,13 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-md mx-4 bg-slate-900 rounded-3xl overflow-hidden border border-white/10"
+              className="relative z-10 w-full max-w-md mx-4 bg-white rounded-3xl overflow-hidden border border-slate-200"
             >
               {/* Content */}
               <div className="p-6">
                 {!showConfirmation ? (
                   <>
-                    <p className="text-slate-400 text-center mb-6">
+                    <p className="text-slate-600 text-center mb-6">
                       Tap the QR code after the vendor scans it
                     </p>
                     
@@ -138,10 +138,10 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
                     animate={{ opacity: 1, y: 0 }}
                     className="text-center py-4"
                   >
-                    <h3 className="text-xl font-bold text-white mb-2">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2">
                       Did you receive your coffee?
                     </h3>
-                    <p className="text-slate-400 mb-6">
+                    <p className="text-slate-600 mb-6">
                       Confirming will deduct {POINTS_REQUIRED} points from your account
                     </p>
 
@@ -173,7 +173,7 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
               {/* Close button */}
               <button
                 onClick={handleCloseModal}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-900/50 flex items-center justify-center text-white hover:bg-slate-800 transition-colors"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-300 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
