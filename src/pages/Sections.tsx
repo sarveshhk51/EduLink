@@ -21,10 +21,19 @@ const Sections: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Gradient Background */}
+      <div className="fixed inset-0 -z-10">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-blue-950/80 to-slate-950" />
+        <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-blue-500/30 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/25 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-yellow-400/20 rounded-full blur-[80px]" />
+        <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-amber-500/15 via-blue-600/10 to-transparent" />
+      </div>
+      
       <Navbar />
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-2">All Sections</h1>
+      <div className="container mx-auto px-4 py-8 relative z-10">
+        <h1 className="text-3xl font-bold mb-2 text-foreground">All Sections</h1>
         <p className="text-muted-foreground mb-8">Choose a subject to explore doubts</p>
         {loading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
