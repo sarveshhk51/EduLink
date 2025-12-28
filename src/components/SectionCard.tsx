@@ -1,50 +1,47 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Section } from '@/lib/types';
-import { Calculator, Atom, FlaskConical, Code, Dna, BookOpen, HelpCircle, MessageSquare } from 'lucide-react';
+import { 
+  Calculator, Atom, FlaskConical, Code, Dna, BookOpen, HelpCircle, 
+  MessageSquare, User, Beaker, Cpu, Database, Globe, Layers, 
+  Lightbulb, Microscope, Palette, PenTool, Settings, Zap,
+  LucideIcon
+} from 'lucide-react';
 
 interface SectionCardProps {
   section: Section;
 }
 
-const iconMap: Record<string, React.ReactNode> = {
-  Calculator: <Calculator className="w-8 h-8" />,
-  Atom: <Atom className="w-8 h-8" />,
-  FlaskConical: <FlaskConical className="w-8 h-8" />,
-  Code: <Code className="w-8 h-8" />,
-  Dna: <Dna className="w-8 h-8" />,
-  BookOpen: <BookOpen className="w-8 h-8" />,
+const iconMap: Record<string, LucideIcon> = {
+  Calculator, Atom, FlaskConical, Code, Dna, BookOpen, HelpCircle,
+  MessageSquare, User, Beaker, Cpu, Database, Globe, Layers,
+  Lightbulb, Microscope, Palette, PenTool, Settings, Zap
 };
 
-const colorMap: Record<string, string> = {
-  indigo: 'from-indigo-500 to-purple-600',
-  blue: 'from-blue-500 to-cyan-500',
-  green: 'from-green-500 to-emerald-500',
-  purple: 'from-purple-500 to-pink-500',
-  emerald: 'from-emerald-500 to-teal-500',
-  amber: 'from-amber-500 to-orange-500',
+const getIconComponent = (iconName: string | null): LucideIcon => {
+  if (!iconName) return BookOpen;
+  return iconMap[iconName] || BookOpen;
 };
 
 export const SectionCard: React.FC<SectionCardProps> = ({ section }) => {
-  const icon = section.icon ? iconMap[section.icon] : <HelpCircle className="w-8 h-8" />;
-  const gradientClass = section.color ? colorMap[section.color] : 'from-primary to-accent';
+  const IconComponent = getIconComponent(section.icon);
 
   return (
     <Link
       to={`/section/${section.id}`}
       className="group block"
     >
-      <div className="relative overflow-hidden rounded-2xl bg-card border border-border/50 p-6 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1 hover:border-primary/30">
+      <div className="relative overflow-hidden rounded-2xl bg-card border border-border/50 p-6 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-1 hover:border-amber-500/30">
         {/* Gradient background on hover */}
-        <div className={`absolute inset-0 bg-gradient-to-br ${gradientClass} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-500 to-yellow-500 opacity-0 group-hover:opacity-5 transition-opacity duration-300" />
         
-        {/* Icon */}
-        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br ${gradientClass} text-primary-foreground mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-          {icon}
+        {/* Icon - Always amber/yellow like EduLink */}
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-900 mb-4 shadow-lg shadow-amber-500/30 group-hover:scale-110 transition-transform duration-300">
+          <IconComponent className="w-8 h-8" />
         </div>
         
         {/* Content */}
-        <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+        <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-amber-400 transition-colors">
           {section.name}
         </h3>
         <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
@@ -53,7 +50,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ section }) => {
         
         {/* Stats */}
         <div className="flex items-center gap-2 text-sm">
-          <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-muted text-muted-foreground">
+          <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400">
             <MessageSquare className="w-4 h-4" />
             <span className="font-medium">{section.doubt_count}</span>
             <span className="text-xs">doubts</span>
