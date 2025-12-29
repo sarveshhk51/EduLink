@@ -46,7 +46,7 @@
     --sidebar-ring: 217 91% 60%;
     
     /* Custom colors */
-    --success: 160 84% 39%;
+    --success: 145 92% 50%;
     --warning: 38 92% 50%;
     --amber: 45 93% 58%;
     --gold: 45 93% 58%;
@@ -223,7 +223,7 @@
   }
 
   .gradient-success {
-    @apply bg-gradient-to-r from-emerald-500 to-teal-500;
+    @apply bg-gradient-to-r from-green-400 via-emerald-500 to-green-500;
   }
 
   .text-gradient {
