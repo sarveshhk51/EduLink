@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { SuccessPopup } from "@/components/SuccessPopup";
+import { PullToRefresh } from "@/components/PullToRefresh";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -293,17 +294,22 @@ const MyDoubts = () => {
     }
   };
 
+  const handleRefresh = async () => {
+    await fetchMyDoubts();
+  };
+
   return (
     <DashboardLayout activeRoute="/my-doubts">
-      <div className="p-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="text-3xl font-bold text-white mb-2">My Doubts</h1>
-          <p className="text-slate-400">Track all your questions and their answers</p>
-        </motion.div>
+      <PullToRefresh onRefresh={handleRefresh} className="h-full">
+        <div className="p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8"
+          >
+            <h1 className="text-3xl font-bold text-white mb-2">My Doubts</h1>
+            <p className="text-slate-400">Track all your questions and their answers</p>
+          </motion.div>
 
         {loading ? (
           <div className="grid gap-4">
@@ -597,7 +603,8 @@ const MyDoubts = () => {
             </AnimatePresence>
           </div>
         )}
-      </div>
+        </div>
+      </PullToRefresh>
 
       {/* Success Popup */}
       <SuccessPopup

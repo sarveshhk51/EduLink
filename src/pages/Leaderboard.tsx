@@ -5,6 +5,7 @@ import { Trophy, Medal, Star, TrendingUp, MessageSquare, CheckCircle2 } from "lu
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { PullToRefresh } from "@/components/PullToRefresh";
 
 interface LeaderboardEntry {
   user_id: string;
@@ -171,7 +172,8 @@ const Leaderboard = () => {
 
   return (
     <DashboardLayout activeRoute="/leaderboard">
-      <div className="p-6">
+      <PullToRefresh onRefresh={fetchLeaderboard} className="h-full">
+        <div className="p-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -280,7 +282,8 @@ const Leaderboard = () => {
             </AnimatePresence>
           </div>
         )}
-      </div>
+        </div>
+      </PullToRefresh>
     </DashboardLayout>
   );
 };
