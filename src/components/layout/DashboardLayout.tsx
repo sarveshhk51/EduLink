@@ -67,10 +67,39 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
 
   useEffect(() => {
     fetchSections();
-    if (user) {
-      fetchUserProfile();
-      checkAdminStatus();
+
+    if (!user) {
+      setUserProfile(null);
+      setIsAdmin(false);
+      return;
     }
+
+    fetchUserProfile();
+    checkAdminStatus();
+
+    const profileChannel = supabase
+      .channel('layout-profile')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` },
+        (payload) => {
+          const next = payload.new as any;
+          if (next && typeof next.points === 'number') {
+            setUserProfile(prev => ({
+              full_name: next.full_name ?? prev?.full_name ?? null,
+              email: next.email ?? prev?.email ?? user.email ?? '',
+              points: next.points,
+            }));
+          } else {
+            fetchUserProfile();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(profileChannel);
+    };
   }, [user]);
 
   const fetchSections = async () => {

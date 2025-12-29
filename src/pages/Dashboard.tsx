@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { 
@@ -96,46 +96,63 @@ const Dashboard = () => {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
 
+  const userIdRef = useRef<string | null>(null);
+
   useEffect(() => {
-    const checkAuth = async () => {
+    let doubtsChannel: ReturnType<typeof supabase.channel> | null = null;
+    let profilesChannel: ReturnType<typeof supabase.channel> | null = null;
+
+    const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         navigate("/login");
         return;
       }
-      fetchDoubts();
-      fetchStats();
-      fetchUserPoints();
-      fetchSections();
+
+      userIdRef.current = session.user.id;
+
+      await Promise.all([
+        fetchDoubts(),
+        fetchStats(),
+        fetchUserPoints(session.user.id),
+        fetchSections(),
+      ]);
+
+      // Real-time subscriptions
+      doubtsChannel = supabase
+        .channel('dashboard-doubts')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'doubts' },
+          () => {
+            fetchDoubts();
+            fetchStats();
+          }
+        )
+        .subscribe();
+
+      profilesChannel = supabase
+        .channel('dashboard-profile')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${session.user.id}` },
+          (payload) => {
+            const nextPoints = (payload.new as any)?.points;
+            if (typeof nextPoints === 'number') {
+              setUserPoints(nextPoints);
+            } else {
+              fetchUserPoints(session.user.id);
+            }
+          }
+        )
+        .subscribe();
     };
-    
-    checkAuth();
 
-    // Real-time subscriptions
-    const doubtsChannel = supabase
-      .channel('dashboard-doubts')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'doubts' },
-        () => {
-          fetchDoubts();
-          fetchStats();
-        }
-      )
-      .subscribe();
-
-    const profilesChannel = supabase
-      .channel('dashboard-profiles')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'profiles' },
-        () => fetchUserPoints()
-      )
-      .subscribe();
+    init();
 
     return () => {
-      supabase.removeChannel(doubtsChannel);
-      supabase.removeChannel(profilesChannel);
+      if (doubtsChannel) supabase.removeChannel(doubtsChannel);
+      if (profilesChannel) supabase.removeChannel(profilesChannel);
     };
   }, [navigate]);
 
@@ -174,12 +191,13 @@ const Dashboard = () => {
     });
   };
 
-  const fetchUserPoints = async () => {
-    if (!user) return;
+  const fetchUserPoints = async (userId?: string) => {
+    const id = userId || userIdRef.current;
+    if (!id) return;
     const { data } = await supabase
       .from("profiles")
       .select("points")
-      .eq("id", user.id)
+      .eq("id", id)
       .maybeSingle();
     if (data) setUserPoints(data.points);
   };
@@ -390,7 +408,7 @@ const Dashboard = () => {
         </header>
 
         {/* Content */}
-        <PullToRefresh onRefresh={async () => { await fetchDoubts(); await fetchStats(); }} className="flex-1">
+        <PullToRefresh onRefresh={async () => { await fetchDoubts(); await fetchStats(); await fetchUserPoints(); }} className="flex-1">
           <main className="p-6">
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
