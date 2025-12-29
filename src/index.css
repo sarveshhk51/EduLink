@@ -46,7 +46,8 @@
     --sidebar-ring: 217 91% 60%;
     
     /* Custom colors */
-    --success: 145 92% 50%;
+    --success: 124 49% 48%;
+    --success-glow: 0 0 20px rgba(62, 181, 70, 0.5), 0 0 40px rgba(62, 181, 70, 0.3);
     --warning: 38 92% 50%;
     --amber: 45 93% 58%;
     --gold: 45 93% 58%;
@@ -223,7 +224,8 @@
   }
 
   .gradient-success {
-    @apply bg-gradient-to-r from-green-400 via-emerald-500 to-green-500;
+    background: linear-gradient(135deg, rgb(62, 181, 70) 0%, rgb(46, 160, 54) 50%, rgb(62, 181, 70) 100%);
+    box-shadow: 0 0 20px rgba(62, 181, 70, 0.5), 0 0 40px rgba(62, 181, 70, 0.3);
   }
 
   .text-gradient {
