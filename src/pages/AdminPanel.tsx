@@ -64,6 +64,26 @@ const AdminPanel = () => {
     };
     
     checkAuth();
+
+    // Real-time subscription for answers
+    const answersChannel = supabase
+      .channel('admin-answers-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'answers'
+        },
+        () => {
+          fetchAnswers();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(answersChannel);
+    };
   }, [navigate]);
 
   const checkAdminStatus = async (userId: string) => {
@@ -302,7 +322,7 @@ const AdminPanel = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-slate-900/50 rounded-2xl p-6 border border-white/10"
+                className="bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-white/10"
               >
                 {/* Doubt Reference */}
                 <div className="flex items-center gap-2 mb-3">
@@ -325,8 +345,8 @@ const AdminPanel = () => {
                 </div>
 
                 {/* Meta */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4 text-sm text-slate-500">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-slate-500">
                     <span className="flex items-center gap-1">
                       <User className="w-3 h-3" />
                       {answer.profile?.full_name || answer.profile?.email || 'Anonymous'}

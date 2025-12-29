@@ -22,11 +22,16 @@ const Leaderboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    fetchLeaderboard();
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/login");
+        return;
+      }
+      fetchLeaderboard();
+    };
+    
+    checkAuth();
 
     // Real-time subscription for answers
     const channel = supabase
@@ -41,7 +46,7 @@ const Leaderboard = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, navigate]);
+  }, [navigate]);
 
   const fetchLeaderboard = async () => {
     // Get answer counts per user
@@ -198,13 +203,13 @@ const Leaderboard = () => {
         ) : (
           <div className="space-y-4">
             {/* Top 3 Podium */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
               {[2, 1, 3].map((rank) => {
                 const leader = leaders.find(l => l.rank === rank);
                 if (!leader) return <div key={rank} />;
                 
                 const colors = getMedalColor(rank);
-                const height = rank === 1 ? "h-48" : rank === 2 ? "h-40" : "h-32";
+                const height = rank === 1 ? "h-36 sm:h-48" : rank === 2 ? "h-28 sm:h-40" : "h-24 sm:h-32";
                 
                 return (
                   <motion.div
@@ -216,15 +221,15 @@ const Leaderboard = () => {
                   >
                     <motion.div
                       whileHover={{ scale: 1.05 }}
-                      className={`${height} w-full bg-gradient-to-t from-slate-800 to-slate-900 rounded-t-2xl border border-white/10 flex flex-col items-center justify-center p-4`}
+                      className={`${height} w-full bg-gradient-to-t from-slate-800 to-slate-900 rounded-t-2xl border border-white/10 flex flex-col items-center justify-center p-2 sm:p-4`}
                     >
                       <MedalIcon rank={rank} />
-                      <p className="text-white font-semibold mt-3 text-center truncate w-full">
+                      <p className="text-white font-semibold mt-2 sm:mt-3 text-center truncate w-full text-xs sm:text-base">
                         {leader.full_name || leader.email.split('@')[0]}
                       </p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className={`text-sm ${colors.text}`}>
-                          {leader.verified_count} verified
+                      <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
+                        <span className={`text-xs sm:text-sm ${colors.text}`}>
+                          {leader.verified_count} <span className="hidden sm:inline">verified</span>
                         </span>
                       </div>
                     </motion.div>
@@ -246,27 +251,27 @@ const Leaderboard = () => {
                     leader.user_id === user?.id ? "ring-2 ring-amber-500/50" : ""
                   }`}
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
                     <MedalIcon rank={leader.rank} />
                     
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-semibold truncate">
+                      <p className="text-white font-semibold truncate text-sm sm:text-base">
                         {leader.full_name || leader.email.split('@')[0]}
                         {leader.user_id === user?.id && (
                           <span className="ml-2 text-xs text-amber-400">(You)</span>
                         )}
                       </p>
-                      <p className="text-slate-500 text-sm">{leader.email}</p>
+                      <p className="text-slate-500 text-xs sm:text-sm truncate">{leader.email}</p>
                     </div>
                     
-                    <div className="flex items-center gap-6 text-sm">
-                      <div className="flex items-center gap-2 text-slate-400">
-                        <MessageSquare className="w-4 h-4" />
-                        <span>{leader.answer_count} answers</span>
+                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-6 text-xs sm:text-sm">
+                      <div className="flex items-center gap-1 sm:gap-2 text-slate-400">
+                        <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span>{leader.answer_count}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-green-400">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>{leader.verified_count} verified</span>
+                      <div className="flex items-center gap-1 sm:gap-2 text-green-400">
+                        <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span>{leader.verified_count}</span>
                       </div>
                     </div>
                   </div>

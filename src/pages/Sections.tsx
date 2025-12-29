@@ -36,11 +36,11 @@ const Sections: React.FC = () => {
         <h1 className="text-3xl font-bold mb-2 text-foreground">All Sections</h1>
         <p className="text-muted-foreground mb-8">Choose a subject to explore doubts</p>
         {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {[1,2,3,4,5,6].map(i => <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />)}
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {sections.map(s => <SectionCard key={s.id} section={s} />)}
           </div>
         )}
