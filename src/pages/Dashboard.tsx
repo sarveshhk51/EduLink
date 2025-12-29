@@ -40,6 +40,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RedeemPoints } from "@/components/RedeemPoints";
 import { useToast } from "@/hooks/use-toast";
 import { GradientBackground } from "@/components/GradientBackground";
+import { PullToRefresh } from "@/components/PullToRefresh";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -389,7 +390,8 @@ const Dashboard = () => {
         </header>
 
         {/* Content */}
-        <main className="p-6">
+        <PullToRefresh onRefresh={async () => { await fetchDoubts(); await fetchStats(); }} className="flex-1">
+          <main className="p-6">
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <motion.div
@@ -515,7 +517,8 @@ const Dashboard = () => {
               </div>
             )}
           </div>
-        </main>
+          </main>
+        </PullToRefresh>
       </div>
 
       {/* Mobile Overlay */}

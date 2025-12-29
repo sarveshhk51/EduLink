@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { SuccessPopup } from "@/components/SuccessPopup";
+import { PullToRefresh } from "@/components/PullToRefresh";
 import {
   Dialog,
   DialogContent,
@@ -359,9 +360,14 @@ const SectionDoubts = () => {
   const sectionName = section?.name || "Section";
   const sectionColor = section?.color || "#f59e0b";
 
+  const handleRefresh = async () => {
+    await fetchDoubts();
+  };
+
   return (
     <DashboardLayout activeRoute={`/section/${sectionId}`}>
-      <div className="p-6">
+      <PullToRefresh onRefresh={handleRefresh} className="h-full">
+        <div className="p-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -701,7 +707,8 @@ const SectionDoubts = () => {
             </AnimatePresence>
           </div>
         )}
-      </div>
+        </div>
+      </PullToRefresh>
 
       {/* Success Popup */}
       <SuccessPopup
