@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2, Coins, Plus, Minus, Search, History } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
@@ -17,10 +19,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-interface Profile {
+interface AnswerProfile {
   full_name: string | null;
   email: string;
+}
+
+interface UserProfile {
+  id: string;
+  full_name: string | null;
+  email: string;
+  points: number;
+}
+
+interface PointAdjustment {
+  id: string;
+  user_id: string;
+  admin_id: string;
+  amount: number;
+  reason: string;
+  created_at: string;
 }
 
 interface Answer {
@@ -30,7 +54,7 @@ interface Answer {
   doubt_id: string;
   created_at: string;
   is_verified: string;
-  profile?: Profile | null;
+  profile?: AnswerProfile | null;
   doubt?: {
     title: string;
     section_id: string;
@@ -48,7 +72,18 @@ const AdminPanel = () => {
   const [verifiedAnswers, setVerifiedAnswers] = useState<Answer[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{ id: string; action: 'verify' | 'reject' } | null>(null);
-  const [activeTab, setActiveTab] = useState<'pending' | 'verified'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'verified' | 'points'>('pending');
+
+  // Points adjustment state
+  const [userSearch, setUserSearch] = useState("");
+  const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const [adjustmentAmount, setAdjustmentAmount] = useState("");
+  const [adjustmentReason, setAdjustmentReason] = useState("");
+  const [adjustmentType, setAdjustmentType] = useState<'add' | 'deduct'>('add');
+  const [adjusting, setAdjusting] = useState(false);
+  const [showHistoryDialog, setShowHistoryDialog] = useState(false);
+  const [adjustmentHistory, setAdjustmentHistory] = useState<PointAdjustment[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -154,6 +189,89 @@ const AdminPanel = () => {
     }
 
     setLoading(false);
+  };
+
+  // Search users for points adjustment
+  const searchUsers = async (query: string) => {
+    if (query.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, full_name, email, points")
+      .or(`email.ilike.%${query}%,full_name.ilike.%${query}%`)
+      .limit(10);
+    
+    if (data) setSearchResults(data);
+  };
+
+  const handleAdjustPoints = async () => {
+    if (!selectedUser || !adjustmentAmount || !adjustmentReason.trim()) {
+      toast({
+        title: "Missing information",
+        description: "Please fill in all fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const amount = parseInt(adjustmentAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast({
+        title: "Invalid amount",
+        description: "Please enter a valid positive number.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setAdjusting(true);
+    
+    const finalAmount = adjustmentType === 'add' ? amount : -amount;
+    
+    const { error } = await supabase.rpc('adjust_user_points', {
+      target_user_id: selectedUser.id,
+      adjustment_amount: finalAmount,
+      adjustment_reason: adjustmentReason.trim()
+    });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to adjust points. " + error.message,
+        variant: "destructive"
+      });
+    } else {
+      toast({
+        title: "Points Adjusted",
+        description: `${adjustmentType === 'add' ? 'Added' : 'Deducted'} ${amount} points ${adjustmentType === 'add' ? 'to' : 'from'} ${selectedUser.full_name || selectedUser.email}.`
+      });
+      
+      // Update local state
+      setSelectedUser(prev => prev ? { 
+        ...prev, 
+        points: Math.max(0, prev.points + finalAmount) 
+      } : null);
+      
+      setAdjustmentAmount("");
+      setAdjustmentReason("");
+    }
+
+    setAdjusting(false);
+  };
+
+  const fetchAdjustmentHistory = async (userId: string) => {
+    const { data } = await supabase
+      .from("point_adjustments")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    
+    if (data) setAdjustmentHistory(data);
+    setShowHistoryDialog(true);
   };
 
   const handleVerifyAnswer = async (answerId: string, action: 'verify' | 'reject') => {
@@ -300,10 +418,194 @@ const AdminPanel = () => {
             <CheckCircle2 className="w-4 h-4 mr-2" />
             Verified ({verifiedAnswers.length})
           </Button>
+          <Button
+            variant={activeTab === 'points' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('points')}
+            className={activeTab === 'points' 
+              ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
+              : 'border-slate-600 text-slate-300'}
+          >
+            <Coins className="w-4 h-4 mr-2" />
+            Points
+          </Button>
         </div>
 
-        {/* Answers List */}
-        {displayedAnswers.length === 0 ? (
+        {/* Points Tab Content */}
+        {activeTab === 'points' ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            {/* User Search */}
+            <div className="bg-slate-900/50 rounded-2xl p-6 border border-white/10">
+              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <Search className="w-5 h-5 text-slate-400" />
+                Find User
+              </h3>
+              <div className="relative">
+                <Input
+                  placeholder="Search by name or email..."
+                  value={userSearch}
+                  onChange={(e) => {
+                    setUserSearch(e.target.value);
+                    searchUsers(e.target.value);
+                  }}
+                  className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                />
+                
+                {/* Search Results Dropdown */}
+                <AnimatePresence>
+                  {searchResults.length > 0 && !selectedUser && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="absolute top-full left-0 right-0 mt-2 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-10 overflow-hidden"
+                    >
+                      {searchResults.map((profile) => (
+                        <button
+                          key={profile.id}
+                          onClick={() => {
+                            setSelectedUser(profile);
+                            setUserSearch("");
+                            setSearchResults([]);
+                          }}
+                          className="w-full px-4 py-3 text-left hover:bg-slate-700 transition-colors flex items-center justify-between"
+                        >
+                          <div>
+                            <p className="text-white font-medium">{profile.full_name || profile.email}</p>
+                            <p className="text-slate-400 text-sm">{profile.email}</p>
+                          </div>
+                          <span className="text-amber-400 font-bold">{profile.points} pts</span>
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Selected User Card */}
+            {selectedUser && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-slate-900/50 rounded-2xl p-6 border border-purple-500/30"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                      <span className="text-purple-400 font-bold text-xl">
+                        {(selectedUser.full_name || selectedUser.email).charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-white font-semibold text-lg">{selectedUser.full_name || "No name"}</p>
+                      <p className="text-slate-400">{selectedUser.email}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-slate-400 text-sm">Current Points</p>
+                    <motion.p
+                      key={selectedUser.points}
+                      initial={{ scale: 1.2 }}
+                      animate={{ scale: 1 }}
+                      className="text-3xl font-bold text-amber-400"
+                    >
+                      {selectedUser.points}
+                    </motion.p>
+                  </div>
+                </div>
+
+                {/* Adjustment Controls */}
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <Button
+                      variant={adjustmentType === 'add' ? 'default' : 'outline'}
+                      onClick={() => setAdjustmentType('add')}
+                      className={adjustmentType === 'add' 
+                        ? 'bg-green-600 hover:bg-green-700 text-white flex-1' 
+                        : 'border-slate-600 text-slate-300 flex-1'}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Points
+                    </Button>
+                    <Button
+                      variant={adjustmentType === 'deduct' ? 'default' : 'outline'}
+                      onClick={() => setAdjustmentType('deduct')}
+                      className={adjustmentType === 'deduct' 
+                        ? 'bg-red-600 hover:bg-red-700 text-white flex-1' 
+                        : 'border-slate-600 text-slate-300 flex-1'}
+                    >
+                      <Minus className="w-4 h-4 mr-2" />
+                      Deduct Points
+                    </Button>
+                  </div>
+
+                  <Input
+                    type="number"
+                    placeholder="Enter amount..."
+                    value={adjustmentAmount}
+                    onChange={(e) => setAdjustmentAmount(e.target.value)}
+                    min="1"
+                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  />
+
+                  <Textarea
+                    placeholder="Reason for adjustment (required)..."
+                    value={adjustmentReason}
+                    onChange={(e) => setAdjustmentReason(e.target.value)}
+                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-20"
+                  />
+
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleAdjustPoints}
+                      disabled={adjusting || !adjustmentAmount || !adjustmentReason.trim()}
+                      className={`flex-1 ${
+                        adjustmentType === 'add' 
+                          ? 'bg-gradient-to-r from-green-500 to-emerald-500' 
+                          : 'bg-gradient-to-r from-red-500 to-rose-500'
+                      } text-white hover:opacity-90`}
+                    >
+                      {adjusting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          {adjustmentType === 'add' ? <Plus className="w-4 h-4 mr-2" /> : <Minus className="w-4 h-4 mr-2" />}
+                          Confirm {adjustmentType === 'add' ? 'Addition' : 'Deduction'}
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => fetchAdjustmentHistory(selectedUser.id)}
+                      className="border-slate-600 text-slate-300"
+                    >
+                      <History className="w-4 h-4 mr-2" />
+                      History
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setSelectedUser(null)}
+                      className="border-slate-600 text-slate-300"
+                    >
+                      <XCircle className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {!selectedUser && (
+              <div className="text-center py-12">
+                <Coins className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                <p className="text-slate-400">Search for a user above to adjust their points.</p>
+              </div>
+            )}
+          </motion.div>
+        ) : displayedAnswers.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -428,6 +730,44 @@ const AdminPanel = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Points History Dialog */}
+        <Dialog open={showHistoryDialog} onOpenChange={setShowHistoryDialog}>
+          <DialogContent className="bg-slate-900 border-slate-700 max-w-lg max-h-[80vh] overflow-hidden">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <History className="w-5 h-5 text-purple-400" />
+                Points Adjustment History
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
+              {adjustmentHistory.length === 0 ? (
+                <p className="text-slate-400 text-center py-8">No adjustment history found.</p>
+              ) : (
+                adjustmentHistory.map((adj) => (
+                  <div
+                    key={adj.id}
+                    className={`p-4 rounded-xl border ${
+                      adj.amount > 0 
+                        ? 'bg-green-500/10 border-green-500/30' 
+                        : 'bg-red-500/10 border-red-500/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className={`font-bold text-lg ${adj.amount > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        {adj.amount > 0 ? '+' : ''}{adj.amount} points
+                      </span>
+                      <span className="text-slate-500 text-xs">
+                        {new Date(adj.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-slate-300 text-sm">{adj.reason}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
   );
