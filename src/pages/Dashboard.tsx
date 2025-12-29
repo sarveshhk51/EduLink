@@ -96,15 +96,47 @@ const Dashboard = () => {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    fetchDoubts();
-    fetchStats();
-    fetchUserPoints();
-    fetchSections();
-  }, [user, navigate]);
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/login");
+        return;
+      }
+      fetchDoubts();
+      fetchStats();
+      fetchUserPoints();
+      fetchSections();
+    };
+    
+    checkAuth();
+
+    // Real-time subscriptions
+    const doubtsChannel = supabase
+      .channel('dashboard-doubts')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'doubts' },
+        () => {
+          fetchDoubts();
+          fetchStats();
+        }
+      )
+      .subscribe();
+
+    const profilesChannel = supabase
+      .channel('dashboard-profiles')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => fetchUserPoints()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(doubtsChannel);
+      supabase.removeChannel(profilesChannel);
+    };
+  }, [navigate]);
 
   const fetchSections = async () => {
     const { data } = await supabase

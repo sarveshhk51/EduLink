@@ -110,80 +110,87 @@ const SectionDoubts = () => {
   }, [profilesCache]);
 
   useEffect(() => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    if (sectionId) {
-      fetchSection();
-      fetchDoubts();
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/login");
+        return;
+      }
+      if (sectionId) {
+        fetchSection();
+        fetchDoubts();
+      }
+    };
+    
+    checkAuth();
+
+    if (!sectionId) return;
       
-      // Real-time subscription for doubts
-      const doubtsChannel = supabase
-        .channel(`section-${sectionId}-doubts`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'doubts',
-            filter: `section_id=eq.${sectionId}`
-          },
-          (payload) => {
-            if (payload.eventType === 'INSERT') {
-              fetchDoubts();
-            } else if (payload.eventType === 'UPDATE') {
-              setDoubts(prev => prev.map(d => d.id === payload.new.id ? { ...d, ...payload.new } : d));
-            } else if (payload.eventType === 'DELETE') {
-              setDoubts(prev => prev.filter(d => d.id !== payload.old.id));
-            }
+    // Real-time subscription for doubts
+    const doubtsChannel = supabase
+      .channel(`section-${sectionId}-doubts`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'doubts',
+          filter: `section_id=eq.${sectionId}`
+        },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            fetchDoubts();
+          } else if (payload.eventType === 'UPDATE') {
+            setDoubts(prev => prev.map(d => d.id === payload.new.id ? { ...d, ...payload.new } : d));
+          } else if (payload.eventType === 'DELETE') {
+            setDoubts(prev => prev.filter(d => d.id !== payload.old.id));
           }
-        )
-        .subscribe();
+        }
+      )
+      .subscribe();
 
-      // Real-time subscription for answers
-      const answersChannel = supabase
-        .channel(`section-${sectionId}-answers`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'answers'
-          },
-          async (payload) => {
-            if (payload.eventType === 'INSERT') {
-              const newAnswer = payload.new as Answer;
-              const profile = await fetchProfile(newAnswer.user_id);
-              setAnswers(prev => ({
-                ...prev,
-                [newAnswer.doubt_id]: [...(prev[newAnswer.doubt_id] || []), { ...newAnswer, profile }]
-              }));
-            } else if (payload.eventType === 'UPDATE') {
-              const updatedAnswer = payload.new as Answer;
-              setAnswers(prev => ({
-                ...prev,
-                [updatedAnswer.doubt_id]: prev[updatedAnswer.doubt_id]?.map(a => 
-                  a.id === updatedAnswer.id ? { ...a, ...updatedAnswer } : a
-                ) || []
-              }));
-            } else if (payload.eventType === 'DELETE') {
-              const deletedAnswer = payload.old as Answer;
-              setAnswers(prev => ({
-                ...prev,
-                [deletedAnswer.doubt_id]: prev[deletedAnswer.doubt_id]?.filter(a => a.id !== deletedAnswer.id) || []
-              }));
-            }
+    // Real-time subscription for answers
+    const answersChannel = supabase
+      .channel(`section-${sectionId}-answers`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'answers'
+        },
+        async (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const newAnswer = payload.new as Answer;
+            const profile = await fetchProfile(newAnswer.user_id);
+            setAnswers(prev => ({
+              ...prev,
+              [newAnswer.doubt_id]: [...(prev[newAnswer.doubt_id] || []), { ...newAnswer, profile }]
+            }));
+          } else if (payload.eventType === 'UPDATE') {
+            const updatedAnswer = payload.new as Answer;
+            setAnswers(prev => ({
+              ...prev,
+              [updatedAnswer.doubt_id]: prev[updatedAnswer.doubt_id]?.map(a => 
+                a.id === updatedAnswer.id ? { ...a, ...updatedAnswer } : a
+              ) || []
+            }));
+          } else if (payload.eventType === 'DELETE') {
+            const deletedAnswer = payload.old as Answer;
+            setAnswers(prev => ({
+              ...prev,
+              [deletedAnswer.doubt_id]: prev[deletedAnswer.doubt_id]?.filter(a => a.id !== deletedAnswer.id) || []
+            }));
           }
-        )
-        .subscribe();
+        }
+      )
+      .subscribe();
 
-      return () => {
-        supabase.removeChannel(doubtsChannel);
-        supabase.removeChannel(answersChannel);
-      };
-    }
-  }, [user, navigate, sectionId, fetchProfile]);
+    return () => {
+      supabase.removeChannel(doubtsChannel);
+      supabase.removeChannel(answersChannel);
+    };
+  }, [navigate, sectionId, fetchProfile]);
 
   const fetchSection = async () => {
     if (!sectionId) return;
