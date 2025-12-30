@@ -2,16 +2,15 @@ import { motion } from "framer-motion";
 
 interface Creator {
   name: string;
-  rollNumber: string;
   image?: string;
   role?: string;
 }
 
 const creators: Creator[] = [
-  { name: "Sarvesh Kuber", rollNumber: "ROLL001", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
-  { name: "Team Member 2", rollNumber: "ROLL002", image: "/placeholder-user.jpg" },
-  { name: "Team Member 3", rollNumber: "ROLL003", image: "/placeholder-user.jpg" },
-  { name: "Team Member 4", rollNumber: "ROLL004", image: "/placeholder-user.jpg" },
+  { name: "Sarvesh Kuber", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
+  { name: "Team Member 2", image: "/placeholder-user.jpg" },
+  { name: "Team Member 3", image: "/placeholder-user.jpg" },
+  { name: "Team Member 4", image: "/placeholder-user.jpg" },
 ];
 export const CreatorsSection = () => {
   return (
@@ -57,7 +56,7 @@ export const CreatorsSection = () => {
                     <img
                       src={creator.image}
                       alt={creator.name}
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   {/* Decorative Corner */}
@@ -74,9 +73,6 @@ export const CreatorsSection = () => {
                       {creator.role}
                     </span>
                   )}
-                  <p className="text-sm text-slate-500 font-mono mt-1">
-                    {creator.rollNumber}
-                  </p>
                 </div>
               </div>
             </motion.div>
