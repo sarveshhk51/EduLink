@@ -9,7 +9,7 @@ interface Creator {
 const creators: Creator[] = [
   { name: "Sarvesh Kuber", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
   { name: "Saurav Gaur", image: "/creators/saurav-gaur.jpg", role: "Assistant Group Leader" },
-  { name: "Team Member 3", image: "/placeholder-user.jpg" },
+  { name: "Sarvadnya Sarda", image: "/creators/sarvadnya-sarda.jpg", role: "Team Member" },
   { name: "Team Member 4", image: "/placeholder-user.jpg" },
 ];
 export const CreatorsSection = () => {
