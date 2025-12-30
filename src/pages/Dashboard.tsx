@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { GradientBackground } from "@/components/GradientBackground";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { SuccessPopup } from "@/components/SuccessPopup";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -458,13 +459,15 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <Dialog open={showNewDoubt} onOpenChange={setShowNewDoubt}>
-              <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-900">
-                  <Plus className="w-5 h-5 mr-2" />
-                  Ask Doubt
-                </Button>
-              </DialogTrigger>
+            <div className="flex items-center gap-3">
+              <NotificationsPanel />
+              <Dialog open={showNewDoubt} onOpenChange={setShowNewDoubt}>
+                <DialogTrigger asChild>
+                  <Button className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-900">
+                    <Plus className="w-5 h-5 mr-2" />
+                    Ask Doubt
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="bg-slate-900 border-slate-700">
                 <DialogHeader>
                   <DialogTitle className="text-white">Ask a New Doubt</DialogTitle>
@@ -520,7 +523,8 @@ const Dashboard = () => {
                   </Button>
                 </div>
               </DialogContent>
-            </Dialog>
+              </Dialog>
+            </div>
           </div>
         </header>
 
