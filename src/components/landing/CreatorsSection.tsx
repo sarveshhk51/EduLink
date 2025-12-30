@@ -8,7 +8,7 @@ interface Creator {
 
 const creators: Creator[] = [
   { name: "Sarvesh Kuber", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
-  { name: "Team Member 2", image: "/placeholder-user.jpg" },
+  { name: "Saurav Gaur", image: "/creators/saurav-gaur.jpg", role: "Assistant Group Leader" },
   { name: "Team Member 3", image: "/placeholder-user.jpg" },
   { name: "Team Member 4", image: "/placeholder-user.jpg" },
 ];
