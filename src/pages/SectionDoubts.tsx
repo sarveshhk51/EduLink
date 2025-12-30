@@ -297,7 +297,7 @@ const SectionDoubts = () => {
         variant: "destructive"
       });
     } else {
-      setSuccessMessage("Answer posted successfully!");
+      setSuccessMessage("Answer posted! Waiting for admin approval.");
       setShowSuccess(true);
       setNewAnswerContent("");
       setShowAnswerForm(null);
