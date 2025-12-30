@@ -10,7 +10,7 @@ const creators: Creator[] = [
   { name: "Sarvesh Kuber", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
   { name: "Saurav Gaur", image: "/creators/saurav-gaur.jpg", role: "Assistant Group Leader" },
   { name: "Sarvadnya Sarda", image: "/creators/sarvadnya-sarda.jpg", role: "Team Member" },
-  { name: "Team Member 4", image: "/placeholder-user.jpg" },
+  { name: "Swarali Saste", image: "/creators/swarali-saste.png", role: "Team Member" },
 ];
 export const CreatorsSection = () => {
   return (
