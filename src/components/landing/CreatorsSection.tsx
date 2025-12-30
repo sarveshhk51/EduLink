@@ -4,15 +4,15 @@ interface Creator {
   name: string;
   rollNumber: string;
   image?: string;
+  role?: string;
 }
 
 const creators: Creator[] = [
-  { name: "Team Member 1", rollNumber: "ROLL001", image: "/placeholder-user.jpg" },
+  { name: "Sarvesh Kuber", rollNumber: "ROLL001", image: "/creators/sarvesh-kuber.jpg", role: "Group Leader" },
   { name: "Team Member 2", rollNumber: "ROLL002", image: "/placeholder-user.jpg" },
   { name: "Team Member 3", rollNumber: "ROLL003", image: "/placeholder-user.jpg" },
   { name: "Team Member 4", rollNumber: "ROLL004", image: "/placeholder-user.jpg" },
 ];
-
 export const CreatorsSection = () => {
   return (
     <section className="relative z-10 py-20 bg-slate-950/60 backdrop-blur-sm border-t border-white/5">
@@ -69,6 +69,11 @@ export const CreatorsSection = () => {
                   <h3 className="font-semibold text-white group-hover:text-amber-400 transition-colors duration-300">
                     {creator.name}
                   </h3>
+                  {creator.role && (
+                    <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
+                      {creator.role}
+                    </span>
+                  )}
                   <p className="text-sm text-slate-500 font-mono mt-1">
                     {creator.rollNumber}
                   </p>
