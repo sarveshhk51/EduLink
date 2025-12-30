@@ -68,20 +68,25 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
   return (
     <>
       {/* Redeem Button */}
-      <motion.button
-        onClick={handleStartRedemption}
-        disabled={!canRedeem}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
-          canRedeem
-            ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-900 hover:shadow-lg hover:shadow-amber-500/30 cursor-pointer'
-            : 'bg-slate-700 text-slate-400 cursor-not-allowed'
-        }`}
-        whileHover={canRedeem ? { scale: 1.02 } : {}}
-        whileTap={canRedeem ? { scale: 0.98 } : {}}
-      >
-        <Coffee className="w-5 h-5" />
-        <span>Redeem Coffee</span>
-      </motion.button>
+      <div className="space-y-2">
+        <motion.button
+          onClick={handleStartRedemption}
+          disabled={!canRedeem}
+          className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
+            canRedeem
+              ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-900 hover:shadow-lg hover:shadow-amber-500/30 cursor-pointer'
+              : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+          }`}
+          whileHover={canRedeem ? { scale: 1.02 } : {}}
+          whileTap={canRedeem ? { scale: 0.98 } : {}}
+        >
+          <Coffee className="w-5 h-5" />
+          <span>Redeem Coffee</span>
+        </motion.button>
+        <p className="text-xs text-center text-slate-500">
+          {POINTS_REQUIRED} points = 1 free coffee ☕
+        </p>
+      </div>
 
       {/* QR Code Modal */}
       <AnimatePresence>
