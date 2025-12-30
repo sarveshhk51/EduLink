@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2, Coins, Plus, Minus, Search, History } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2, Coins, Plus, Minus, Search, History, Trash2, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,18 @@ interface Answer {
   } | null;
 }
 
+interface Doubt {
+  id: string;
+  title: string;
+  content: string;
+  user_id: string;
+  created_at: string;
+  answer_count: number;
+  section_id: string;
+  profile?: AnswerProfile | null;
+  sections?: { name: string; color: string } | null;
+}
+
 const AdminPanel = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -72,7 +84,7 @@ const AdminPanel = () => {
   const [verifiedAnswers, setVerifiedAnswers] = useState<Answer[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{ id: string; action: 'verify' | 'reject' } | null>(null);
-  const [activeTab, setActiveTab] = useState<'pending' | 'verified' | 'points'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'verified' | 'points' | 'master'>('pending');
 
   // Points adjustment state
   const [userSearch, setUserSearch] = useState("");
@@ -84,6 +96,13 @@ const AdminPanel = () => {
   const [adjusting, setAdjusting] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
   const [adjustmentHistory, setAdjustmentHistory] = useState<PointAdjustment[]>([]);
+
+  // Master control state
+  const [allDoubts, setAllDoubts] = useState<Doubt[]>([]);
+  const [allAnswers, setAllAnswers] = useState<Answer[]>([]);
+  const [masterSearch, setMasterSearch] = useState("");
+  const [masterView, setMasterView] = useState<'doubts' | 'answers'>('doubts');
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; type: 'doubt' | 'answer'; title: string } | null>(null);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -112,12 +131,30 @@ const AdminPanel = () => {
         },
         () => {
           fetchAnswers();
+          fetchAllContent();
+        }
+      )
+      .subscribe();
+
+    // Real-time subscription for doubts
+    const doubtsChannel = supabase
+      .channel('admin-doubts-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'doubts'
+        },
+        () => {
+          fetchAllContent();
         }
       )
       .subscribe();
 
     return () => {
       supabase.removeChannel(answersChannel);
+      supabase.removeChannel(doubtsChannel);
     };
   }, [navigate]);
 
@@ -132,10 +169,108 @@ const AdminPanel = () => {
     if (data) {
       setIsAdmin(true);
       fetchAnswers();
+      fetchAllContent();
     } else {
       setIsAdmin(false);
       setLoading(false);
     }
+  };
+
+  const fetchAllContent = async () => {
+    // Fetch all doubts
+    const { data: doubts } = await supabase
+      .from("doubts")
+      .select(`*, sections(name, color)`)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (doubts) {
+      const doubtsWithProfiles = await Promise.all(
+        doubts.map(async (doubt) => {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("full_name, email")
+            .eq("id", doubt.user_id)
+            .maybeSingle();
+          return { ...doubt, profile };
+        })
+      );
+      setAllDoubts(doubtsWithProfiles as Doubt[]);
+    }
+
+    // Fetch all answers
+    const { data: answers } = await supabase
+      .from("answers")
+      .select(`*, doubt:doubts(title, section_id, sections(name, color))`)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (answers) {
+      const answersWithProfiles = await Promise.all(
+        answers.map(async (answer) => {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("full_name, email")
+            .eq("id", answer.user_id)
+            .maybeSingle();
+          return { ...answer, profile };
+        })
+      );
+      setAllAnswers(answersWithProfiles as Answer[]);
+    }
+  };
+
+  const handleDeleteDoubt = async (doubtId: string) => {
+    setProcessingId(doubtId);
+    
+    const { error } = await supabase
+      .from("doubts")
+      .delete()
+      .eq("id", doubtId);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete doubt: " + error.message,
+        variant: "destructive"
+      });
+    } else {
+      toast({
+        title: "Doubt Deleted",
+        description: "The doubt and all its answers have been permanently removed."
+      });
+      fetchAllContent();
+    }
+
+    setProcessingId(null);
+    setDeleteConfirm(null);
+  };
+
+  const handleDeleteAnswer = async (answerId: string) => {
+    setProcessingId(answerId);
+    
+    const { error } = await supabase
+      .from("answers")
+      .delete()
+      .eq("id", answerId);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete answer: " + error.message,
+        variant: "destructive"
+      });
+    } else {
+      toast({
+        title: "Answer Deleted",
+        description: "The answer has been permanently removed."
+      });
+      fetchAllContent();
+      fetchAnswers();
+    }
+
+    setProcessingId(null);
+    setDeleteConfirm(null);
   };
 
   const fetchAnswers = async () => {
@@ -397,7 +532,7 @@ const AdminPanel = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           <Button
             variant={activeTab === 'pending' ? 'default' : 'outline'}
             onClick={() => setActiveTab('pending')}
@@ -428,10 +563,229 @@ const AdminPanel = () => {
             <Coins className="w-4 h-4 mr-2" />
             Points
           </Button>
+          <Button
+            variant={activeTab === 'master' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('master')}
+            className={activeTab === 'master' 
+              ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white' 
+              : 'border-slate-600 text-slate-300'}
+          >
+            <Shield className="w-4 h-4 mr-2" />
+            Master Control
+          </Button>
         </div>
 
-        {/* Points Tab Content */}
-        {activeTab === 'points' ? (
+        {/* Master Control Tab Content */}
+        {activeTab === 'master' ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            {/* Warning Banner */}
+            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-red-400 font-semibold">Master Control Panel</p>
+                <p className="text-red-300/70 text-sm">You have full control to delete any doubt or answer. This action is permanent and cannot be undone.</p>
+              </div>
+            </div>
+
+            {/* View Toggle & Search */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex gap-2">
+                <Button
+                  variant={masterView === 'doubts' ? 'default' : 'outline'}
+                  onClick={() => setMasterView('doubts')}
+                  className={masterView === 'doubts' 
+                    ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white' 
+                    : 'border-slate-600 text-slate-300'}
+                >
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  Doubts ({allDoubts.length})
+                </Button>
+                <Button
+                  variant={masterView === 'answers' ? 'default' : 'outline'}
+                  onClick={() => setMasterView('answers')}
+                  className={masterView === 'answers' 
+                    ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white' 
+                    : 'border-slate-600 text-slate-300'}
+                >
+                  <CheckCircle2 className="w-4 h-4 mr-2" />
+                  Answers ({allAnswers.length})
+                </Button>
+              </div>
+              <div className="flex-1">
+                <Input
+                  placeholder="Search by title or content..."
+                  value={masterSearch}
+                  onChange={(e) => setMasterSearch(e.target.value)}
+                  className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                />
+              </div>
+            </div>
+
+            {/* Doubts List */}
+            {masterView === 'doubts' && (
+              <div className="space-y-4">
+                {allDoubts
+                  .filter(d => 
+                    d.title.toLowerCase().includes(masterSearch.toLowerCase()) ||
+                    d.content.toLowerCase().includes(masterSearch.toLowerCase())
+                  )
+                  .map((doubt, index) => (
+                    <motion.div
+                      key={doubt.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.03 }}
+                      className="bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-white/10"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span
+                              className="px-2 py-1 rounded-full text-xs font-medium"
+                              style={{
+                                backgroundColor: `${doubt.sections?.color || '#f59e0b'}20`,
+                                color: doubt.sections?.color || '#f59e0b',
+                              }}
+                            >
+                              {doubt.sections?.name || 'General'}
+                            </span>
+                            <span className="text-slate-500 text-xs">
+                              {doubt.answer_count} answers
+                            </span>
+                          </div>
+                          <h3 className="text-white font-semibold mb-2 truncate">{doubt.title}</h3>
+                          <p className="text-slate-400 text-sm line-clamp-2 mb-3">{doubt.content}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                            <span className="flex items-center gap-1">
+                              <User className="w-3 h-3" />
+                              {doubt.profile?.full_name || doubt.profile?.email || 'Anonymous'}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {new Date(doubt.created_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDeleteConfirm({ id: doubt.id, type: 'doubt', title: doubt.title })}
+                          disabled={processingId === doubt.id}
+                          className="border-red-500/30 text-red-400 hover:bg-red-500/10 flex-shrink-0"
+                        >
+                          {processingId === doubt.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <>
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Delete
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  ))}
+                {allDoubts.filter(d => 
+                  d.title.toLowerCase().includes(masterSearch.toLowerCase()) ||
+                  d.content.toLowerCase().includes(masterSearch.toLowerCase())
+                ).length === 0 && (
+                  <div className="text-center py-12">
+                    <MessageSquare className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400">No doubts found.</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Answers List */}
+            {masterView === 'answers' && (
+              <div className="space-y-4">
+                {allAnswers
+                  .filter(a => 
+                    a.content.toLowerCase().includes(masterSearch.toLowerCase()) ||
+                    (a.doubt?.title || '').toLowerCase().includes(masterSearch.toLowerCase())
+                  )
+                  .map((answer, index) => (
+                    <motion.div
+                      key={answer.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.03 }}
+                      className="bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-white/10"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span
+                              className="px-2 py-1 rounded-full text-xs font-medium"
+                              style={{
+                                backgroundColor: `${answer.doubt?.sections?.color || '#f59e0b'}20`,
+                                color: answer.doubt?.sections?.color || '#f59e0b',
+                              }}
+                            >
+                              {answer.doubt?.sections?.name || 'General'}
+                            </span>
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              answer.is_verified === 'verified' 
+                                ? 'bg-green-500/20 text-green-400' 
+                                : answer.is_verified === 'rejected'
+                                ? 'bg-red-500/20 text-red-400'
+                                : 'bg-yellow-500/20 text-yellow-400'
+                            }`}>
+                              {answer.is_verified}
+                            </span>
+                          </div>
+                          <p className="text-slate-400 text-xs mb-2">
+                            Re: {answer.doubt?.title || 'Unknown doubt'}
+                          </p>
+                          <p className="text-white text-sm line-clamp-3 mb-3">{answer.content}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                            <span className="flex items-center gap-1">
+                              <User className="w-3 h-3" />
+                              {answer.profile?.full_name || answer.profile?.email || 'Anonymous'}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {new Date(answer.created_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDeleteConfirm({ id: answer.id, type: 'answer', title: answer.content.slice(0, 50) + '...' })}
+                          disabled={processingId === answer.id}
+                          className="border-red-500/30 text-red-400 hover:bg-red-500/10 flex-shrink-0"
+                        >
+                          {processingId === answer.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <>
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Delete
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  ))}
+                {allAnswers.filter(a => 
+                  a.content.toLowerCase().includes(masterSearch.toLowerCase()) ||
+                  (a.doubt?.title || '').toLowerCase().includes(masterSearch.toLowerCase())
+                ).length === 0 && (
+                  <div className="text-center py-12">
+                    <CheckCircle2 className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <p className="text-slate-400">No answers found.</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </motion.div>
+        ) : activeTab === 'points' ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -726,6 +1080,43 @@ const AdminPanel = () => {
                   : "bg-red-600 hover:bg-red-700 text-white"}
               >
                 {confirmDialog?.action === 'verify' ? 'Verify & Award Points' : 'Reject Answer'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+          <AlertDialogContent className="bg-slate-900 border-slate-700">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-white flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-red-400" />
+                Delete {deleteConfirm?.type === 'doubt' ? 'Doubt' : 'Answer'}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-slate-400">
+                Are you sure you want to permanently delete this {deleteConfirm?.type}?
+                {deleteConfirm?.type === 'doubt' && ' This will also delete all answers associated with it.'}
+                <div className="mt-3 p-3 bg-slate-800/50 rounded-lg">
+                  <p className="text-slate-300 text-sm truncate">"{deleteConfirm?.title}"</p>
+                </div>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (deleteConfirm?.type === 'doubt') {
+                    handleDeleteDoubt(deleteConfirm.id);
+                  } else if (deleteConfirm?.type === 'answer') {
+                    handleDeleteAnswer(deleteConfirm.id);
+                  }
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Permanently
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
