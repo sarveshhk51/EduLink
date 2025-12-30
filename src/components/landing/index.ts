@@ -8,3 +8,4 @@ export { CTASection } from "./CTASection";
 export { AdBanner } from "./AdBanner";
 export { TypedText } from "./TypedText";
 export { InteractiveButton } from "./InteractiveButton";
+export { CreatorsSection } from "./CreatorsSection";
