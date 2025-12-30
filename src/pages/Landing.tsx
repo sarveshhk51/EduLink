@@ -6,7 +6,8 @@ import {
   TestimonialsSection, 
   CTASection, 
   AdBanner,
-  NeuralNetworkBackground 
+  NeuralNetworkBackground,
+  CreatorsSection 
 } from "@/components/landing";
 
 const Landing = () => {
@@ -20,6 +21,7 @@ const Landing = () => {
         <HowItWorksSection />
         <TestimonialsSection />
         <CTASection />
+        <CreatorsSection />
         <AdBanner />
       </main>
       
