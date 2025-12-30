@@ -31,16 +31,19 @@ import {
   PenTool,
   Settings,
   Zap,
-  LucideIcon
+  LucideIcon,
+  Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { RedeemPoints } from "@/components/RedeemPoints";
 import { useToast } from "@/hooks/use-toast";
 import { GradientBackground } from "@/components/GradientBackground";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { SuccessPopup } from "@/components/SuccessPopup";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +54,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Doubt {
   id: string;
@@ -95,6 +112,15 @@ const Dashboard = () => {
   const [userPoints, setUserPoints] = useState(0);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
+  
+  // New doubt dialog state
+  const [showNewDoubt, setShowNewDoubt] = useState(false);
+  const [newDoubtTitle, setNewDoubtTitle] = useState("");
+  const [newDoubtContent, setNewDoubtContent] = useState("");
+  const [selectedSectionId, setSelectedSectionId] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const userIdRef = useRef<string | null>(null);
 
@@ -206,6 +232,38 @@ const Dashboard = () => {
     await signOut();
     toast({ title: "Signed out", description: "See you next time!" });
     navigate("/");
+  };
+
+  const handleSubmitDoubt = async () => {
+    if (!user || !newDoubtTitle.trim() || !newDoubtContent.trim() || !selectedSectionId) return;
+    
+    setSubmitting(true);
+    
+    const { error } = await supabase
+      .from("doubts")
+      .insert({
+        title: newDoubtTitle.trim(),
+        content: newDoubtContent.trim(),
+        section_id: selectedSectionId,
+        user_id: user.id
+      });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to post your doubt. Please try again.",
+        variant: "destructive"
+      });
+    } else {
+      setSuccessMessage("Doubt posted successfully!");
+      setShowSuccess(true);
+      setNewDoubtTitle("");
+      setNewDoubtContent("");
+      setSelectedSectionId("");
+      setShowNewDoubt(false);
+    }
+    
+    setSubmitting(false);
   };
 
   const filteredDoubts = doubts.filter((doubt) =>
@@ -400,10 +458,69 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <Button className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-900">
-              <Plus className="w-5 h-5 mr-2" />
-              Ask Doubt
-            </Button>
+            <Dialog open={showNewDoubt} onOpenChange={setShowNewDoubt}>
+              <DialogTrigger asChild>
+                <Button className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-900">
+                  <Plus className="w-5 h-5 mr-2" />
+                  Ask Doubt
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-slate-900 border-slate-700">
+                <DialogHeader>
+                  <DialogTitle className="text-white">Ask a New Doubt</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <div>
+                    <Select value={selectedSectionId} onValueChange={setSelectedSectionId}>
+                      <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                        <SelectValue placeholder="Select a section" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700">
+                        {sections.map((section) => (
+                          <SelectItem 
+                            key={section.id} 
+                            value={section.id}
+                            className="text-white hover:bg-slate-700 focus:bg-slate-700"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div 
+                                className="w-2 h-2 rounded-full"
+                                style={{ backgroundColor: section.color }}
+                              />
+                              {section.name}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Input
+                      placeholder="What's your question?"
+                      value={newDoubtTitle}
+                      onChange={(e) => setNewDoubtTitle(e.target.value)}
+                      className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <Textarea
+                      placeholder="Describe your doubt in detail..."
+                      value={newDoubtContent}
+                      onChange={(e) => setNewDoubtContent(e.target.value)}
+                      className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-32"
+                    />
+                  </div>
+                  <Button
+                    onClick={handleSubmitDoubt}
+                    disabled={submitting || !newDoubtTitle.trim() || !newDoubtContent.trim() || !selectedSectionId}
+                    className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-900"
+                  >
+                    {submitting ? "Posting..." : "Post Doubt"}
+                    <Send className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </header>
 
@@ -546,6 +663,15 @@ const Dashboard = () => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* Success Popup */}
+      <SuccessPopup
+        isOpen={showSuccess}
+        onClose={() => setShowSuccess(false)}
+        title="Success!"
+        message={successMessage}
+        type="doubt"
+      />
     </div>
   );
 };
