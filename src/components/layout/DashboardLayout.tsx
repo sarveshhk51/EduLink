@@ -17,6 +17,7 @@ import {
   Coins,
   Shield
 } from "lucide-react";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -57,7 +58,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   
@@ -396,13 +397,15 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       <div className="flex-1 min-w-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 px-6 py-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="lg:hidden p-2 text-slate-400 hover:text-white"
             >
               {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
+            <div className="flex-1" />
+            <NotificationsPanel />
           </div>
         </header>
 
