@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { GraduationCap, LogOut, Shield, User, Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { NotificationsPanel } from '@/components/NotificationsPanel';
 
 export const Navbar: React.FC = () => {
   const { user, isAdmin, signOut } = useAuth();
@@ -76,47 +77,50 @@ export const Navbar: React.FC = () => {
           {/* Auth Section */}
           <div className="hidden md:flex items-center gap-4">
             {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                    <Avatar className="h-10 w-10 border-2 border-primary/30">
-                      <AvatarFallback className="gradient-primary text-primary-foreground font-semibold">
-                        {getInitials()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <div className="flex flex-col space-y-1 p-2">
-                    <p className="text-sm font-medium">{user.email}</p>
-                    {isAdmin && (
-                      <p className="text-xs text-primary font-medium flex items-center gap-1">
-                        <Shield className="w-3 h-3" /> Admin
-                      </p>
-                    )}
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/my-doubts" className="cursor-pointer">
-                      <User className="mr-2 h-4 w-4" />
-                      My Doubts
-                    </Link>
-                  </DropdownMenuItem>
-                  {isAdmin && (
+              <>
+                <NotificationsPanel />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                      <Avatar className="h-10 w-10 border-2 border-primary/30">
+                        <AvatarFallback className="gradient-primary text-primary-foreground font-semibold">
+                          {getInitials()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <div className="flex flex-col space-y-1 p-2">
+                      <p className="text-sm font-medium">{user.email}</p>
+                      {isAdmin && (
+                        <p className="text-xs text-primary font-medium flex items-center gap-1">
+                          <Shield className="w-3 h-3" /> Admin
+                        </p>
+                      )}
+                    </div>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/admin" className="cursor-pointer">
-                        <Shield className="mr-2 h-4 w-4" />
-                        Admin Panel
+                      <Link to="/my-doubts" className="cursor-pointer">
+                        <User className="mr-2 h-4 w-4" />
+                        My Doubts
                       </Link>
                     </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    {isAdmin && (
+                      <DropdownMenuItem asChild>
+                        <Link to="/admin" className="cursor-pointer">
+                          <Shield className="mr-2 h-4 w-4" />
+                          Admin Panel
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             ) : (
               <div className="flex items-center gap-3">
                 <Button variant="ghost" asChild>
