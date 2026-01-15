@@ -59,6 +59,7 @@ export type Database = {
           created_at: string
           id: string
           logic_verified: Database["public"]["Enums"]["verification_status"]
+          notes_url: string | null
           section_id: string
           title: string
           updated_at: string
@@ -70,6 +71,7 @@ export type Database = {
           created_at?: string
           id?: string
           logic_verified?: Database["public"]["Enums"]["verification_status"]
+          notes_url?: string | null
           section_id: string
           title: string
           updated_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           created_at?: string
           id?: string
           logic_verified?: Database["public"]["Enums"]["verification_status"]
+          notes_url?: string | null
           section_id?: string
           title?: string
           updated_at?: string
