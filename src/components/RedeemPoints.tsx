@@ -65,10 +65,43 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
     setShowConfirmation(false);
   };
 
+  const progressPercent = Math.min((points / POINTS_REQUIRED) * 100, 100);
+  const pointsRemaining = Math.max(POINTS_REQUIRED - points, 0);
+
   return (
     <>
-      {/* Redeem Button */}
-      <div className="space-y-2">
+      {/* Progress Bar & Redeem Button */}
+      <div className="space-y-3">
+        {/* Progress Bar */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400">Progress to free coffee</span>
+            <span className={canRedeem ? 'text-amber-400 font-semibold' : 'text-slate-500'}>
+              {points}/{POINTS_REQUIRED}
+            </span>
+          </div>
+          <div className="h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+              className={`h-full rounded-full ${
+                canRedeem 
+                  ? 'bg-gradient-to-r from-amber-500 to-yellow-400' 
+                  : 'bg-gradient-to-r from-amber-600/60 to-yellow-500/60'
+              }`}
+            />
+          </div>
+          <p className="text-xs text-center text-slate-500">
+            {canRedeem ? (
+              <span className="text-amber-400">🎉 Ready to redeem!</span>
+            ) : (
+              <>{pointsRemaining} more points for a free coffee ☕</>
+            )}
+          </p>
+        </div>
+
+        {/* Redeem Button */}
         <motion.button
           onClick={handleStartRedemption}
           disabled={!canRedeem}
@@ -83,9 +116,6 @@ export const RedeemPoints: React.FC<RedeemPointsProps> = ({ points, onPointsUpda
           <Coffee className="w-5 h-5" />
           <span>Redeem Coffee</span>
         </motion.button>
-        <p className="text-xs text-center text-slate-500">
-          {POINTS_REQUIRED} points = 1 free coffee ☕
-        </p>
       </div>
 
       {/* QR Code Modal */}

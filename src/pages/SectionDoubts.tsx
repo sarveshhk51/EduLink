@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
-import { MessageSquare, Clock, X, ChevronDown, CheckCircle2, Plus, Send, Reply, Trash2, User } from "lucide-react";
+import { MessageSquare, Clock, X, ChevronDown, CheckCircle2, Plus, Send, Reply, Trash2, User, FileText } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { SuccessPopup } from "@/components/SuccessPopup";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { FileUpload } from "@/components/FileUpload";
 import {
   Dialog,
   DialogContent,
@@ -53,6 +54,7 @@ interface Doubt {
   created_at: string;
   answer_count: number;
   logic_verified: string;
+  notes_url?: string | null;
   profile?: Profile | null;
 }
 
@@ -75,6 +77,7 @@ const SectionDoubts = () => {
   const [showNewDoubt, setShowNewDoubt] = useState(false);
   const [newDoubtTitle, setNewDoubtTitle] = useState("");
   const [newDoubtContent, setNewDoubtContent] = useState("");
+  const [notesUrl, setNotesUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   
   // Answer state
@@ -257,7 +260,8 @@ const SectionDoubts = () => {
         title: newDoubtTitle.trim(),
         content: newDoubtContent.trim(),
         section_id: sectionId,
-        user_id: user.id
+        user_id: user.id,
+        notes_url: notesUrl
       });
 
     if (error) {
@@ -271,6 +275,7 @@ const SectionDoubts = () => {
       setShowSuccess(true);
       setNewDoubtTitle("");
       setNewDoubtContent("");
+      setNotesUrl(null);
       setShowNewDoubt(false);
     }
     
@@ -412,6 +417,11 @@ const SectionDoubts = () => {
                     className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-32"
                   />
                 </div>
+                <FileUpload
+                  onFileUploaded={(url) => setNotesUrl(url)}
+                  currentFile={notesUrl}
+                  onRemove={() => setNotesUrl(null)}
+                />
                 <Button
                   onClick={handleSubmitDoubt}
                   disabled={submitting || !newDoubtTitle.trim() || !newDoubtContent.trim()}
@@ -495,6 +505,21 @@ const SectionDoubts = () => {
                               transition={{ duration: 0.3 }}
                             >
                               <p className="text-slate-300 mb-4 whitespace-pre-wrap">{doubt.content}</p>
+                              
+                              {/* Attached Notes */}
+                              {doubt.notes_url && (
+                                <a
+                                  href={doubt.notes_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors text-sm"
+                                >
+                                  <FileText className="w-4 h-4" />
+                                  View Attached Notes
+                                </a>
+                              )}
+                              
                               <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
                                 <span className="flex items-center gap-1">
                                   <Clock className="w-3 h-3" />

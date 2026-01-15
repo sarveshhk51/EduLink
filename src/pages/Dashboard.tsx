@@ -32,7 +32,8 @@ import {
   Settings,
   Zap,
   LucideIcon,
-  Send
+  Send,
+  FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ import { GradientBackground } from "@/components/GradientBackground";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { SuccessPopup } from "@/components/SuccessPopup";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { FileUpload } from "@/components/FileUpload";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -122,6 +124,7 @@ const Dashboard = () => {
   const [submitting, setSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [notesUrl, setNotesUrl] = useState<string | null>(null);
 
   const userIdRef = useRef<string | null>(null);
 
@@ -246,7 +249,8 @@ const Dashboard = () => {
         title: newDoubtTitle.trim(),
         content: newDoubtContent.trim(),
         section_id: selectedSectionId,
-        user_id: user.id
+        user_id: user.id,
+        notes_url: notesUrl
       });
 
     if (error) {
@@ -261,6 +265,7 @@ const Dashboard = () => {
       setNewDoubtTitle("");
       setNewDoubtContent("");
       setSelectedSectionId("");
+      setNotesUrl(null);
       setShowNewDoubt(false);
     }
     
@@ -513,6 +518,11 @@ const Dashboard = () => {
                       className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-32"
                     />
                   </div>
+                  <FileUpload
+                    onFileUploaded={(url) => setNotesUrl(url)}
+                    currentFile={notesUrl}
+                    onRemove={() => setNotesUrl(null)}
+                  />
                   <Button
                     onClick={handleSubmitDoubt}
                     disabled={submitting || !newDoubtTitle.trim() || !newDoubtContent.trim() || !selectedSectionId}
