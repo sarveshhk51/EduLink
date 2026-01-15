@@ -89,7 +89,10 @@ export const NotificationsPanel = () => {
   };
 
   const markAllAsRead = async () => {
-    if (!user) return;
+    if (!user || unreadCount === 0) return;
+    
+    // Optimistically update local state
+    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
     
     await supabase
       .from("notifications" as any)
@@ -97,6 +100,13 @@ export const NotificationsPanel = () => {
       .eq("user_id", user.id)
       .eq("is_read", false);
   };
+
+  // Auto-mark all as read when panel opens
+  useEffect(() => {
+    if (open && unreadCount > 0) {
+      markAllAsRead();
+    }
+  }, [open]);
 
   const deleteNotification = async (id: string) => {
     await supabase
