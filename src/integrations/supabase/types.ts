@@ -21,6 +21,7 @@ export type Database = {
           doubt_id: string
           id: string
           is_verified: Database["public"]["Enums"]["verification_status"]
+          notes_url: string | null
           updated_at: string
           user_id: string
         }
@@ -30,6 +31,7 @@ export type Database = {
           doubt_id: string
           id?: string
           is_verified?: Database["public"]["Enums"]["verification_status"]
+          notes_url?: string | null
           updated_at?: string
           user_id: string
         }
@@ -39,6 +41,7 @@ export type Database = {
           doubt_id?: string
           id?: string
           is_verified?: Database["public"]["Enums"]["verification_status"]
+          notes_url?: string | null
           updated_at?: string
           user_id?: string
         }
