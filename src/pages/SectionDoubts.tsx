@@ -42,6 +42,7 @@ interface Answer {
   doubt_id: string;
   created_at: string;
   is_verified: string;
+  notes_url?: string | null;
   profile?: Profile | null;
 }
 
@@ -84,6 +85,7 @@ const SectionDoubts = () => {
   const [answers, setAnswers] = useState<Record<string, Answer[]>>({});
   const [showAnswerForm, setShowAnswerForm] = useState<string | null>(null);
   const [newAnswerContent, setNewAnswerContent] = useState("");
+  const [answerNotesUrl, setAnswerNotesUrl] = useState<string | null>(null);
   const [submittingAnswer, setSubmittingAnswer] = useState(false);
 
   // Success popup
@@ -292,7 +294,8 @@ const SectionDoubts = () => {
       .insert({
         content: newAnswerContent.trim(),
         doubt_id: doubtId,
-        user_id: user.id
+        user_id: user.id,
+        notes_url: answerNotesUrl
       });
 
     if (error) {
@@ -305,6 +308,7 @@ const SectionDoubts = () => {
       setSuccessMessage("Answer posted! Waiting for admin approval.");
       setShowSuccess(true);
       setNewAnswerContent("");
+      setAnswerNotesUrl(null);
       setShowAnswerForm(null);
     }
     
@@ -616,6 +620,13 @@ const SectionDoubts = () => {
                                   className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-24 mb-2"
                                   onClick={(e) => e.stopPropagation()}
                                 />
+                                <div onClick={(e) => e.stopPropagation()} className="mb-2">
+                                  <FileUpload
+                                    onFileUploaded={(url) => setAnswerNotesUrl(url)}
+                                    currentFile={answerNotesUrl}
+                                    onRemove={() => setAnswerNotesUrl(null)}
+                                  />
+                                </div>
                                 <div className="flex gap-2">
                                   <Button
                                     size="sm"
@@ -636,6 +647,7 @@ const SectionDoubts = () => {
                                       e.stopPropagation();
                                       setShowAnswerForm(null);
                                       setNewAnswerContent("");
+                                      setAnswerNotesUrl(null);
                                     }}
                                     className="border-slate-700 text-slate-400 hover:text-white"
                                   >
@@ -694,6 +706,18 @@ const SectionDoubts = () => {
                                       )}
                                     </div>
                                     <p className="text-slate-300 text-sm whitespace-pre-wrap">{answer.content}</p>
+                                    {answer.notes_url && (
+                                      <a
+                                        href={answer.notes_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors text-xs"
+                                      >
+                                        <FileText className="w-3 h-3" />
+                                        View Attached Notes
+                                      </a>
+                                    )}
                                   </div>
                                 </div>
                               </motion.div>
