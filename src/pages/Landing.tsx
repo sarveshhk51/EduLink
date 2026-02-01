@@ -9,6 +9,7 @@ import {
   NeuralNetworkBackground,
   CreatorsSection 
 } from "@/components/landing";
+import { AIChatWidget } from "@/components/ai-chat";
 
 const Landing = () => {
   return (
@@ -55,6 +56,9 @@ const Landing = () => {
           </div>
         </div>
       </footer>
+
+      {/* AI Chat Widget */}
+      <AIChatWidget />
     </div>
   );
 };
