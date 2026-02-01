@@ -9,7 +9,7 @@ import {
   NeuralNetworkBackground,
   CreatorsSection 
 } from "@/components/landing";
-import { AIChatWidget } from "@/components/ai-chat";
+import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 
 const Landing = () => {
   return (
@@ -50,15 +50,20 @@ const Landing = () => {
                 EduLink
               </span>
             </div>
-            <p className="text-slate-500 text-sm">
-              © {new Date().getFullYear()} EduLink. All rights reserved.
-            </p>
+            <div className="text-center">
+              <p className="text-slate-400 text-sm">
+                Exclusively for Vishwakarma Institute of Technology, Pune
+              </p>
+              <p className="text-slate-500 text-xs mt-1">
+                © {new Date().getFullYear()} EduLink. All rights reserved.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
 
       {/* AI Chat Widget */}
-      <AIChatWidget />
+      <GlobalAIChatWidget />
     </div>
   );
 };

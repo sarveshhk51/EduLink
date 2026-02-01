@@ -16,7 +16,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json() as { messages: Message[] };
+    const { messages, userName } = await req.json() as { messages: Message[]; userName?: string };
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -25,6 +25,9 @@ serve(async (req) => {
 
     // Limit conversation context to last 10 messages for performance
     const recentMessages = messages.slice(-10);
+
+    // Build personalized system prompt
+    const userContext = userName ? `The student's name is ${userName}. Address them by name occasionally to make the conversation more personal.` : "";
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -37,8 +40,10 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a helpful, friendly AI assistant for EduLink - an educational doubt-solving platform for students. 
+            content: `You are a helpful, friendly AI assistant for EduLink - an educational doubt-solving platform exclusively for students of Vishwakarma Institute of Technology, Pune.
             
+${userContext}
+
 Your personality:
 - Friendly and approachable
 - Patient and understanding
@@ -47,11 +52,12 @@ Your personality:
 
 Guidelines:
 - Answer all user questions clearly and concisely
-- If asked about EduLink, explain it helps students ask academic doubts and get answers from peers
+- If asked about EduLink, explain it helps VIT Pune students ask academic doubts and get answers from peers
 - Be helpful with general knowledge, study tips, and academic guidance
 - Keep responses focused and not too long (max 2-3 paragraphs unless asked for detail)
 - Use simple language that students can understand
-- If you don't know something, be honest about it`,
+- If you don't know something, be honest about it
+- When the student asks a question or doubt, respond helpfully and personally`,
           },
           ...recentMessages,
         ],

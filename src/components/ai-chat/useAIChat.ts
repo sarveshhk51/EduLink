@@ -8,7 +8,17 @@ export function useAIChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sendMessage = useCallback(async (content: string): Promise<string> => {
+  const addSystemGreeting = useCallback((greeting: string) => {
+    const greetingMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: greeting,
+      timestamp: new Date(),
+    };
+    setMessages([greetingMessage]);
+  }, []);
+
+  const sendMessage = useCallback(async (content: string, userName?: string): Promise<string> => {
     if (!content.trim()) return "";
 
     const userMessage: ChatMessage = {
@@ -36,6 +46,7 @@ export function useAIChat() {
             role: m.role,
             content: m.content,
           })),
+          userName: userName || undefined,
         }),
       });
 
@@ -160,5 +171,6 @@ export function useAIChat() {
     error,
     sendMessage,
     clearMessages,
+    addSystemGreeting,
   };
 }

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MessageSquare, FileText, Gift, Shield, Clock, Users } from "lucide-react";
+import { MessageSquare, FileText, Gift, Shield, Clock, Users, Bot } from "lucide-react";
 
 const features = [
   {
@@ -9,9 +9,9 @@ const features = [
     color: "from-blue-500 to-cyan-500",
   },
   {
-    icon: FileText,
-    title: "PDF Attachments",
-    description: "Seniors can upload PDF files with detailed explanations, notes, and study materials.",
+    icon: Bot,
+    title: "AI Assistant",
+    description: "Meet EduLink AI - your 24/7 personal study companion! Ask anything and get instant, helpful responses.",
     color: "from-amber-500 to-yellow-500",
   },
   {
@@ -22,14 +22,14 @@ const features = [
   },
   {
     icon: Shield,
-    title: "Verified Community",
-    description: "Only students with valid college email IDs can join, ensuring a trusted learning environment.",
+    title: "VIT Pune Exclusive",
+    description: "Only students with valid VIT Pune email IDs can join, ensuring a trusted learning environment.",
     color: "from-purple-500 to-pink-500",
   },
   {
-    icon: Clock,
-    title: "24/7 Availability",
-    description: "Ask questions anytime, anywhere. Your seniors are always ready to help you succeed.",
+    icon: FileText,
+    title: "PDF Attachments",
+    description: "Seniors can upload PDF files with detailed explanations, notes, and study materials.",
     color: "from-red-500 to-orange-500",
   },
   {

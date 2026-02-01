@@ -60,9 +60,14 @@ export function HeroSection() {
               </span>
             </h1>
 
-            <p className="text-lg text-slate-400 mb-8 max-w-xl mx-auto lg:mx-0 text-pretty">
+            <p className="text-lg text-slate-400 mb-4 max-w-xl mx-auto lg:mx-0 text-pretty">
               Connect with seniors, ask doubts, and earn rewards while helping fellow students succeed. Your peer
               learning community awaits.
+            </p>
+            
+            <p className="text-sm text-amber-400/80 mb-8 max-w-xl mx-auto lg:mx-0 flex items-center gap-2 justify-center lg:justify-start">
+              <span className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" />
+              Exclusively designed for students of Vishwakarma Institute of Technology, Pune
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">

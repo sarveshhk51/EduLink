@@ -103,9 +103,10 @@ export const NotificationsPanel = () => {
 
   // Auto-mark all as read when panel opens
   useEffect(() => {
-    if (open && unreadCount > 0) {
+    if (open && notifications.length > 0 && notifications.some(n => !n.is_read)) {
       markAllAsRead();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const deleteNotification = async (id: string) => {
@@ -116,12 +117,20 @@ export const NotificationsPanel = () => {
   };
 
   const clearAllNotifications = async () => {
-    if (!user) return;
+    if (!user || notifications.length === 0) return;
     
-    await supabase
+    // Optimistically update local state
+    setNotifications([]);
+    
+    const { error } = await supabase
       .from("notifications" as any)
       .delete()
       .eq("user_id", user.id);
+    
+    if (error) {
+      // Refetch if error
+      fetchNotifications();
+    }
   };
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
