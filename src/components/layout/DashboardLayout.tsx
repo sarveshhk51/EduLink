@@ -17,11 +17,13 @@ import {
   Coins,
   Shield,
   Bot,
-  CreditCard
+  CreditCard,
+  Upload
 } from "lucide-react";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { IDCardViewer } from "@/components/IDCardViewer";
+import { IDCardUpload } from "@/components/IDCardUpload";
 import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,6 +72,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showIDCard, setShowIDCard] = useState(false);
+  const [showIDCardUpload, setShowIDCardUpload] = useState(false);
   
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
@@ -370,19 +373,40 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 />
               </div>
 
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50">
+              {/* Clickable Profile Section */}
+              <button
+                onClick={() => setShowIDCardUpload(true)}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50 hover:bg-slate-700/50 transition-colors cursor-pointer group"
+              >
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
                   <span className="text-amber-400 font-bold">
                     {userProfile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
                   </span>
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 text-left">
                   <p className="text-white font-medium truncate">{userProfile?.full_name || user?.email}</p>
                   <p className="text-slate-500 text-sm">Student</p>
                 </div>
-              </div>
+                <Upload className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
+              </button>
             </>
           )}
+          
+          {/* Collapsed state - clickable avatar */}
+          {sidebarCollapsed && (
+            <button
+              onClick={() => setShowIDCardUpload(true)}
+              className="w-full flex items-center justify-center p-3 rounded-xl hover:bg-slate-800/50 transition-colors"
+              title="Upload/Update ID Card"
+            >
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center">
+                <span className="text-amber-400 font-bold">
+                  {userProfile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
+                </span>
+              </div>
+            </button>
+          )}
+          
           <button
             onClick={() => setShowLogoutDialog(true)}
             className={`w-full mt-3 flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}
@@ -463,6 +487,13 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* ID Card Upload Dialog */}
+      <IDCardUpload
+        isOpen={showIDCardUpload}
+        onClose={() => setShowIDCardUpload(false)}
+        onSuccess={fetchUserProfile}
+      />
 
       {/* Global AI Chat Widget */}
       <GlobalAIChatWidget />
