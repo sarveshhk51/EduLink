@@ -170,6 +170,7 @@ export type Database = {
           full_name: string | null
           id: string
           id_card_url: string | null
+          id_verified: string | null
           points: number
           prn_number: string | null
           updated_at: string
@@ -181,6 +182,7 @@ export type Database = {
           full_name?: string | null
           id: string
           id_card_url?: string | null
+          id_verified?: string | null
           points?: number
           prn_number?: string | null
           updated_at?: string
@@ -192,6 +194,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           id_card_url?: string | null
+          id_verified?: string | null
           points?: number
           prn_number?: string | null
           updated_at?: string
