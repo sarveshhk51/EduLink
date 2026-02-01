@@ -215,7 +215,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
           <NavLink
             to="/dashboard"
             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-              activeRoute === "/dashboard"
+              activeRoute === "/dashboard" && !showIDCard
                 ? "bg-amber-500/20 text-amber-400"
                 : "text-slate-400 hover:text-white hover:bg-white/5"
             } ${sidebarCollapsed ? "justify-center" : ""}`}
@@ -235,7 +235,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
               <div className="space-y-1 ml-4">
                 {sections.map((section, index) => {
                   const IconComponent = getIconComponent(section.icon);
-                  const isActive = activeRoute === `/section/${section.id}`;
+                  const isActive = activeRoute === `/section/${section.id}` && !showIDCard;
                   
                   return (
                     <motion.div
@@ -270,7 +270,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
           <NavLink
             to="/my-doubts"
             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-              activeRoute === "/my-doubts"
+              activeRoute === "/my-doubts" && !showIDCard
                 ? "bg-amber-500/20 text-amber-400"
                 : "text-slate-400 hover:text-white hover:bg-white/5"
             } ${sidebarCollapsed ? "justify-center" : ""}`}
@@ -284,7 +284,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
           <NavLink
             to="/leaderboard"
             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-              activeRoute === "/leaderboard"
+              activeRoute === "/leaderboard" && !showIDCard
                 ? "bg-amber-500/20 text-amber-400"
                 : "text-slate-400 hover:text-white hover:bg-white/5"
             } ${sidebarCollapsed ? "justify-center" : ""}`}
@@ -303,7 +303,11 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 setShowIDCardUpload(true);
               }
             }}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : ""}`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              showIDCard
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
             title={sidebarCollapsed ? "View ID Card" : undefined}
           >
             <CreditCard className="w-5 h-5 flex-shrink-0" />
@@ -315,7 +319,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             <NavLink
               to="/admin"
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                activeRoute === "/admin"
+                activeRoute === "/admin" && !showIDCard
                   ? "bg-amber-500/20 text-amber-400"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               } ${sidebarCollapsed ? "justify-center" : ""}`}
