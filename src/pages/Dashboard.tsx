@@ -34,7 +34,9 @@ import {
   LucideIcon,
   Send,
   FileText,
-  Upload
+  Upload,
+  CreditCard,
+  Shield
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +52,7 @@ import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { FileUpload } from "@/components/FileUpload";
 import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 import { IDCardUpload } from "@/components/IDCardUpload";
+import { IDCardViewer } from "@/components/IDCardViewer";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -106,7 +109,7 @@ const getIconComponent = (iconName: string | null): LucideIcon => {
 };
 
 const Dashboard = () => {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -130,8 +133,11 @@ const Dashboard = () => {
   const [notesUrl, setNotesUrl] = useState<string | null>(null);
   const [showIDCardUpload, setShowIDCardUpload] = useState(false);
   const [userFullName, setUserFullName] = useState<string | null>(null);
+  const [userIdCardUrl, setUserIdCardUrl] = useState<string | null>(null);
+  const [showIDCardViewer, setShowIDCardViewer] = useState(false);
 
   const userIdRef = useRef<string | null>(null);
+
 
   useEffect(() => {
     let doubtsChannel: ReturnType<typeof supabase.channel> | null = null;
@@ -231,12 +237,13 @@ const Dashboard = () => {
     if (!id) return;
     const { data } = await supabase
       .from("profiles")
-      .select("points, full_name")
+      .select("points, full_name, id_card_url")
       .eq("id", id)
       .maybeSingle();
     if (data) {
       setUserPoints(data.points);
       setUserFullName(data.full_name);
+      setUserIdCardUrl(data.id_card_url);
     }
   };
 
@@ -397,6 +404,34 @@ const Dashboard = () => {
             <Award className="w-5 h-5 flex-shrink-0" />
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
           </Link>
+
+          {/* View ID Card - Always visible */}
+          <button
+            onClick={() => {
+              if (userIdCardUrl) {
+                setShowIDCardViewer(true);
+              } else {
+                setShowIDCardUpload(true);
+              }
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "View ID Card" : undefined}
+          >
+            <CreditCard className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">View ID Card</span>}
+          </button>
+
+          {/* Admin Panel - Only for admins */}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+              title={sidebarCollapsed ? "Admin Panel" : undefined}
+            >
+              <Shield className="w-5 h-5 flex-shrink-0" />
+              {!sidebarCollapsed && <span className="font-medium">Admin Panel</span>}
+            </Link>
+          )}
         </nav>
 
         {/* User Section */}
@@ -721,6 +756,19 @@ const Dashboard = () => {
         onClose={() => setShowIDCardUpload(false)}
         onSuccess={() => fetchUserPoints()}
       />
+
+      {/* ID Card Viewer */}
+      {showIDCardViewer && userIdCardUrl && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <IDCardViewer
+            idCardUrl={userIdCardUrl}
+            prnNumber=""
+            userName={userFullName || user?.email || "Student"}
+            isVerified={false}
+            onBack={() => setShowIDCardViewer(false)}
+          />
+        </div>
+      )}
 
       {/* Global AI Chat Widget */}
       <GlobalAIChatWidget />
