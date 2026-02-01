@@ -33,7 +33,8 @@ import {
   Zap,
   LucideIcon,
   Send,
-  FileText
+  FileText,
+  Upload
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +48,8 @@ import { PullToRefresh } from "@/components/PullToRefresh";
 import { SuccessPopup } from "@/components/SuccessPopup";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { FileUpload } from "@/components/FileUpload";
+import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
+import { IDCardUpload } from "@/components/IDCardUpload";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -125,6 +128,8 @@ const Dashboard = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [notesUrl, setNotesUrl] = useState<string | null>(null);
+  const [showIDCardUpload, setShowIDCardUpload] = useState(false);
+  const [userFullName, setUserFullName] = useState<string | null>(null);
 
   const userIdRef = useRef<string | null>(null);
 
@@ -226,10 +231,13 @@ const Dashboard = () => {
     if (!id) return;
     const { data } = await supabase
       .from("profiles")
-      .select("points")
+      .select("points, full_name")
       .eq("id", id)
       .maybeSingle();
-    if (data) setUserPoints(data.points);
+    if (data) {
+      setUserPoints(data.points);
+      setUserFullName(data.full_name);
+    }
   };
 
   const handleSignOut = async () => {
@@ -394,18 +402,38 @@ const Dashboard = () => {
         {/* User Section */}
         <div className="p-4 border-t border-white/10">
           {!sidebarCollapsed && (
-            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50">
+            <button
+              onClick={() => setShowIDCardUpload(true)}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50 hover:bg-slate-700/50 transition-colors cursor-pointer group"
+            >
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
                 <span className="text-amber-400 font-bold">
-                  {user?.email?.charAt(0).toUpperCase() || "U"}
+                  {userFullName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
                 </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-medium truncate">{user?.email}</p>
+              <div className="flex-1 min-w-0 text-left">
+                <p className="text-white font-medium truncate">{userFullName || user?.email}</p>
                 <p className="text-slate-500 text-sm">Student</p>
               </div>
-            </div>
+              <Upload className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
+            </button>
           )}
+          
+          {/* Collapsed state - clickable avatar */}
+          {sidebarCollapsed && (
+            <button
+              onClick={() => setShowIDCardUpload(true)}
+              className="w-full flex items-center justify-center p-3 rounded-xl hover:bg-slate-800/50 transition-colors"
+              title="Upload/Update ID Card"
+            >
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center">
+                <span className="text-amber-400 font-bold">
+                  {userFullName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
+                </span>
+              </div>
+            </button>
+          )}
+          
           <button
             onClick={() => setShowLogoutDialog(true)}
             className={`w-full mt-3 flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}
@@ -686,6 +714,16 @@ const Dashboard = () => {
         message={successMessage}
         type="doubt"
       />
+
+      {/* ID Card Upload Dialog */}
+      <IDCardUpload
+        isOpen={showIDCardUpload}
+        onClose={() => setShowIDCardUpload(false)}
+        onSuccess={() => fetchUserPoints()}
+      />
+
+      {/* Global AI Chat Widget */}
+      <GlobalAIChatWidget />
     </div>
   );
 };
