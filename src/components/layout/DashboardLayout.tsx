@@ -15,13 +15,19 @@ import {
   User,
   Sparkles,
   Coins,
-  Shield
+  Shield,
+  Bot,
+  CreditCard
 } from "lucide-react";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { ProfileMenu } from "@/components/ProfileMenu";
+import { IDCardViewer } from "@/components/IDCardViewer";
+import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { NavLink } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,6 +53,8 @@ interface Profile {
   full_name: string | null;
   email: string;
   points: number;
+  id_card_url: string | null;
+  prn_number: string | null;
 }
 
 interface DashboardLayoutProps {
@@ -61,6 +69,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [showIDCard, setShowIDCard] = useState(false);
   
   const [sections, setSections] = useState<Section[]>([]);
   const [userProfile, setUserProfile] = useState<Profile | null>(null);
@@ -86,11 +95,14 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
         (payload) => {
           const next = payload.new as any;
           if (next && typeof next.points === 'number') {
-            setUserProfile(prev => ({
-              full_name: next.full_name ?? prev?.full_name ?? null,
-              email: next.email ?? prev?.email ?? user.email ?? '',
+            setUserProfile(prev => prev ? {
+              ...prev,
+              full_name: next.full_name ?? prev.full_name ?? null,
+              email: next.email ?? prev.email ?? user.email ?? '',
               points: next.points,
-            }));
+              id_card_url: next.id_card_url ?? prev.id_card_url ?? null,
+              prn_number: next.prn_number ?? prev.prn_number ?? null,
+            } : null);
           } else {
             fetchUserProfile();
           }
@@ -116,11 +128,11 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
     if (!user) return;
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, email, points")
+      .select("full_name, email, points, id_card_url, prn_number")
       .eq("id", user.id)
       .maybeSingle();
     
-    if (data) setUserProfile(data);
+    if (data) setUserProfile(data as Profile);
   };
 
   const checkAdminStatus = async () => {
@@ -275,6 +287,18 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
           </NavLink>
 
+          {/* View ID Card - Only if uploaded */}
+          {userProfile?.id_card_url && (
+            <button
+              onClick={() => setShowIDCard(true)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : ""}`}
+              title={sidebarCollapsed ? "View ID Card" : undefined}
+            >
+              <CreditCard className="w-5 h-5 flex-shrink-0" />
+              {!sidebarCollapsed && <span className="font-medium">View ID Card</span>}
+            </button>
+          )}
+
           {/* Admin Panel - Only for admins */}
           {isAdmin && (
             <NavLink
@@ -405,14 +429,31 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
               {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
             <div className="flex-1" />
-            <NotificationsPanel />
+            <div className="flex items-center gap-2">
+              <NotificationsPanel />
+              <ProfileMenu 
+                onViewIDCard={() => setShowIDCard(true)}
+                onSignOut={() => setShowLogoutDialog(true)}
+              />
+            </div>
           </div>
         </header>
 
-        {/* Content */}
-        <main>
-          {children}
-        </main>
+        {/* Content - Either ID Card View or Normal Content */}
+        <AnimatePresence mode="wait">
+          {showIDCard && userProfile?.id_card_url ? (
+            <IDCardViewer
+              idCardUrl={userProfile.id_card_url}
+              prnNumber={userProfile.prn_number || ""}
+              userName={userProfile.full_name || user?.email || "Student"}
+              onBack={() => setShowIDCard(false)}
+            />
+          ) : (
+            <main>
+              {children}
+            </main>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Mobile Overlay */}
@@ -422,6 +463,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* Global AI Chat Widget */}
+      <GlobalAIChatWidget />
     </div>
   );
 };
