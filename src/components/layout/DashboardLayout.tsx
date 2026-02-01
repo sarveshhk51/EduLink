@@ -294,17 +294,21 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
           </NavLink>
 
-          {/* View ID Card - Only if uploaded */}
-          {userProfile?.id_card_url && (
-            <button
-              onClick={() => setShowIDCard(true)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : ""}`}
-              title={sidebarCollapsed ? "View ID Card" : undefined}
-            >
-              <CreditCard className="w-5 h-5 flex-shrink-0" />
-              {!sidebarCollapsed && <span className="font-medium">View ID Card</span>}
-            </button>
-          )}
+          {/* View ID Card - Always visible */}
+          <button
+            onClick={() => {
+              if (userProfile?.id_card_url) {
+                setShowIDCard(true);
+              } else {
+                setShowIDCardUpload(true);
+              }
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5 ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "View ID Card" : undefined}
+          >
+            <CreditCard className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">View ID Card</span>}
+          </button>
 
           {/* Admin Panel - Only for admins */}
           {isAdmin && (
