@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Trophy, Medal, Star, TrendingUp, MessageSquare, CheckCircle2 } from "lucide-react";
+import { Trophy, Medal, Star, TrendingUp, MessageSquare, CheckCircle2, BadgeCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 interface LeaderboardEntry {
   user_id: string;
@@ -14,6 +15,7 @@ interface LeaderboardEntry {
   answer_count: number;
   verified_count: number;
   rank: number;
+  is_id_verified: boolean;
 }
 
 const Leaderboard = () => {
@@ -61,10 +63,10 @@ const Leaderboard = () => {
       return;
     }
 
-    // Get profiles
+    // Get profiles with id_verified status
     const { data: profiles } = await supabase
       .from("profiles")
-      .select("id, full_name, email");
+      .select("*") as { data: any[] | null };
 
     // Aggregate by user
     const userStats: Record<string, { answer_count: number; verified_count: number }> = {};
@@ -89,7 +91,8 @@ const Leaderboard = () => {
           email: profile?.email || 'Unknown',
           answer_count: stats.answer_count,
           verified_count: stats.verified_count,
-          rank: 0
+          rank: 0,
+          is_id_verified: profile?.id_verified === 'verified'
         };
       })
       .sort((a, b) => {
@@ -226,8 +229,9 @@ const Leaderboard = () => {
                       className={`${height} w-full bg-gradient-to-t from-slate-800 to-slate-900 rounded-t-2xl border border-white/10 flex flex-col items-center justify-center p-2 sm:p-4`}
                     >
                       <MedalIcon rank={rank} />
-                      <p className="text-white font-semibold mt-2 sm:mt-3 text-center truncate w-full text-xs sm:text-base">
+                      <p className="text-white font-semibold mt-2 sm:mt-3 text-center truncate w-full text-xs sm:text-base flex items-center justify-center gap-1">
                         {leader.full_name || leader.email.split('@')[0]}
+                        {leader.is_id_verified && <VerifiedBadge size="sm" showTooltip={false} />}
                       </p>
                       <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
                         <span className={`text-xs sm:text-sm ${colors.text}`}>
@@ -257,10 +261,11 @@ const Leaderboard = () => {
                     <MedalIcon rank={leader.rank} />
                     
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-semibold truncate text-sm sm:text-base">
+                      <p className="text-white font-semibold truncate text-sm sm:text-base flex items-center gap-1">
                         {leader.full_name || leader.email.split('@')[0]}
+                        {leader.is_id_verified && <VerifiedBadge size="sm" />}
                         {leader.user_id === user?.id && (
-                          <span className="ml-2 text-xs text-amber-400">(You)</span>
+                          <span className="ml-1 text-xs text-amber-400">(You)</span>
                         )}
                       </p>
                       <p className="text-slate-500 text-xs sm:text-sm truncate">{leader.email}</p>
