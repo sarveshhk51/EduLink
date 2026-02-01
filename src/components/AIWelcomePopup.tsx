@@ -17,10 +17,10 @@ export const AIWelcomePopup = ({ onOpenChat }: AIWelcomePopupProps) => {
   useEffect(() => {
     if (!user) return;
 
-    // Check if this is a new login session
-    const hasSeenPopup = sessionStorage.getItem(`edulink_ai_popup_${user.id}`);
+    // Always show popup on login (session-based) until user chats
+    const hasSeenPopupThisSession = sessionStorage.getItem(`edulink_ai_popup_session_${user.id}`);
     
-    if (!hasSeenPopup) {
+    if (!hasSeenPopupThisSession) {
       // Fetch user's name
       const fetchUserName = async () => {
         const { data } = await supabase
@@ -45,7 +45,8 @@ export const AIWelcomePopup = ({ onOpenChat }: AIWelcomePopupProps) => {
 
   const handleClose = () => {
     if (user) {
-      sessionStorage.setItem(`edulink_ai_popup_${user.id}`, "true");
+      // Mark popup as seen for this session only
+      sessionStorage.setItem(`edulink_ai_popup_session_${user.id}`, "true");
     }
     setIsOpen(false);
   };

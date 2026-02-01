@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Bot, X, Trash2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,6 +19,7 @@ export function GlobalAIChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [userName, setUserName] = useState<string>("");
   const [hasGreeted, setHasGreeted] = useState(false);
+  const [hasUserChatted, setHasUserChatted] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -33,6 +34,14 @@ export function GlobalAIChatWidget() {
     resetTranscript,
   } = useSpeechRecognition();
   const { isSpeaking, speak, stop: stopSpeaking } = useSpeechSynthesis();
+
+  // Check if user has chatted before (stored in localStorage)
+  useEffect(() => {
+    if (user) {
+      const hasChatted = localStorage.getItem(`edulink_has_chatted_${user.id}`);
+      setHasUserChatted(!!hasChatted);
+    }
+  }, [user]);
 
   // Fetch user name
   useEffect(() => {
@@ -54,6 +63,16 @@ export function GlobalAIChatWidget() {
     
     fetchUserName();
   }, [user]);
+
+  // Listen for openAIChat event from navbar
+  useEffect(() => {
+    const handleOpenAIChat = () => {
+      setIsOpen(true);
+    };
+    
+    window.addEventListener('openAIChat', handleOpenAIChat);
+    return () => window.removeEventListener('openAIChat', handleOpenAIChat);
+  }, []);
 
   // Add personalized greeting when chat opens
   useEffect(() => {
@@ -84,6 +103,11 @@ export function GlobalAIChatWidget() {
 
   const handleSend = async (content: string) => {
     stopListening();
+    // Mark that user has chatted - this will prevent popup on future logins
+    if (user && !hasUserChatted) {
+      localStorage.setItem(`edulink_has_chatted_${user.id}`, "true");
+      setHasUserChatted(true);
+    }
     // Include user name in the message context
     await sendMessage(content, userName);
   };
@@ -115,14 +139,14 @@ export function GlobalAIChatWidget() {
     setHasGreeted(false);
   };
 
-  const handleOpenFromPopup = () => {
+  const handleOpenFromPopup = useCallback(() => {
     setIsOpen(true);
-  };
+  }, []);
 
   return (
     <>
-      {/* Welcome Popup - only for logged in users */}
-      {user && <AIWelcomePopup onOpenChat={handleOpenFromPopup} />}
+      {/* Welcome Popup - shows on every login until user chats */}
+      {user && !hasUserChatted && <AIWelcomePopup onOpenChat={handleOpenFromPopup} />}
 
       {/* Floating chat button */}
       <Button
