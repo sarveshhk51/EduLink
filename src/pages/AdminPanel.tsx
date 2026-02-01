@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2, Coins, Plus, Minus, Search, History, Trash2, AlertTriangle } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, User, MessageSquare, Shield, Loader2, Coins, Plus, Minus, Search, History, Trash2, AlertTriangle, CreditCard } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { IDVerificationTab } from "@/components/admin/IDVerificationTab";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -84,7 +85,7 @@ const AdminPanel = () => {
   const [verifiedAnswers, setVerifiedAnswers] = useState<Answer[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{ id: string; action: 'verify' | 'reject' } | null>(null);
-  const [activeTab, setActiveTab] = useState<'pending' | 'verified' | 'points' | 'master'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'verified' | 'points' | 'master' | 'id-verification'>('pending');
 
   // Points adjustment state
   const [userSearch, setUserSearch] = useState("");
@@ -573,7 +574,22 @@ const AdminPanel = () => {
             <Shield className="w-4 h-4 mr-2" />
             Master Control
           </Button>
+          <Button
+            variant={activeTab === 'id-verification' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('id-verification')}
+            className={activeTab === 'id-verification' 
+              ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white' 
+              : 'border-slate-600 text-slate-300'}
+          >
+            <CreditCard className="w-4 h-4 mr-2" />
+            ID Verification
+          </Button>
         </div>
+
+        {/* ID Verification Tab Content */}
+        {activeTab === 'id-verification' ? (
+          <IDVerificationTab />
+        ) : null}
 
         {/* Master Control Tab Content */}
         {activeTab === 'master' ? (

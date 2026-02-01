@@ -18,13 +18,15 @@ import {
   Shield,
   Bot,
   CreditCard,
-  Upload
+  Upload,
+  BadgeCheck
 } from "lucide-react";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { IDCardViewer } from "@/components/IDCardViewer";
 import { IDCardUpload } from "@/components/IDCardUpload";
 import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -57,6 +59,7 @@ interface Profile {
   points: number;
   id_card_url: string | null;
   prn_number: string | null;
+  id_verified?: string;
 }
 
 interface DashboardLayoutProps {
@@ -129,11 +132,12 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
 
   const fetchUserProfile = async () => {
     if (!user) return;
+    // Fetch profile with all fields including id_verified (may not be in types yet)
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, email, points, id_card_url, prn_number")
+      .select("*")
       .eq("id", user.id)
-      .maybeSingle();
+      .maybeSingle() as { data: any };
     
     if (data) setUserProfile(data as Profile);
   };
@@ -378,14 +382,24 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 onClick={() => setShowIDCardUpload(true)}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/50 hover:bg-slate-700/50 transition-colors cursor-pointer group"
               >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-yellow-500/20 flex items-center justify-center flex-shrink-0 relative">
                   <span className="text-amber-400 font-bold">
                     {userProfile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "U"}
                   </span>
+                  {userProfile?.id_verified === 'verified' && (
+                    <div className="absolute -bottom-0.5 -right-0.5 bg-slate-800 rounded-full p-0.5">
+                      <BadgeCheck className="w-3 h-3 text-green-400" />
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0 text-left">
-                  <p className="text-white font-medium truncate">{userProfile?.full_name || user?.email}</p>
-                  <p className="text-slate-500 text-sm">Student</p>
+                  <p className="text-white font-medium truncate flex items-center gap-1">
+                    {userProfile?.full_name || user?.email}
+                    {userProfile?.id_verified === 'verified' && <VerifiedBadge size="sm" />}
+                  </p>
+                  <p className="text-slate-500 text-sm">
+                    {userProfile?.id_verified === 'verified' ? 'Verified Student' : 'Student'}
+                  </p>
                 </div>
                 <Upload className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
               </button>
@@ -470,6 +484,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
               idCardUrl={userProfile.id_card_url}
               prnNumber={userProfile.prn_number || ""}
               userName={userProfile.full_name || user?.email || "Student"}
+              isVerified={userProfile.id_verified === 'verified'}
               onBack={() => setShowIDCard(false)}
             />
           ) : (
