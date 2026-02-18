@@ -98,17 +98,29 @@ export const IDVerificationTab = () => {
     
     for (const student of students) {
       if (student.id_card_url && !urls[student.id]) {
-        // Extract file path from URL
-        const urlParts = student.id_card_url.split('/id-cards/');
-        if (urlParts.length > 1) {
-          const filePath = urlParts[1];
-          const { data } = await supabase.storage
-            .from('id-cards')
-            .createSignedUrl(filePath, 3600); // 1 hour expiry
-          
-          if (data?.signedUrl) {
-            urls[student.id] = data.signedUrl;
+        // If it's an external URL (dummy/placeholder), use it directly
+        const isStorageUrl = student.id_card_url.includes('/storage/v1/object/') && 
+                             student.id_card_url.includes('/id-cards/');
+        
+        if (isStorageUrl) {
+          // Extract file path and generate signed URL for private bucket access
+          const urlParts = student.id_card_url.split('/id-cards/');
+          if (urlParts.length > 1) {
+            const filePath = decodeURIComponent(urlParts[1].split('?')[0]);
+            const { data } = await supabase.storage
+              .from('id-cards')
+              .createSignedUrl(filePath, 3600); // 1 hour expiry
+            
+            if (data?.signedUrl) {
+              urls[student.id] = data.signedUrl;
+            } else {
+              // Fallback to direct URL if signing fails
+              urls[student.id] = student.id_card_url;
+            }
           }
+        } else {
+          // Use external/dummy URL directly
+          urls[student.id] = student.id_card_url;
         }
       }
     }
