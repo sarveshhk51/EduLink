@@ -36,7 +36,8 @@ import {
   FileText,
   Upload,
   CreditCard,
-  Shield
+  Shield,
+  Brain
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -300,13 +301,13 @@ const Dashboard = () => {
   const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
-    <div className="min-h-screen bg-transparent flex relative">
+    <div className="h-screen overflow-hidden bg-transparent flex relative">
       <GradientBackground />
       {/* Sidebar */}
       <motion.aside
         initial={{ x: -280 }}
         animate={{ x: sidebarOpen ? 0 : -280 }}
-        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300`}
+        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300 overflow-y-auto`}
       >
         {/* Logo */}
         <div className="p-4 border-b border-white/10">
@@ -403,6 +404,16 @@ const Dashboard = () => {
           >
             <Award className="w-5 h-5 flex-shrink-0" />
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
+          </Link>
+
+          {/* Stats */}
+          <Link
+            to="/stats"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+            title={sidebarCollapsed ? "Stats" : undefined}
+          >
+            <Brain className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">FocusAI Stats</span>}
           </Link>
 
           {/* View ID Card - Always visible */}
@@ -504,7 +515,7 @@ const Dashboard = () => {
       </AlertDialog>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 h-screen overflow-y-auto">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 px-6 py-4">
           <div className="flex items-center justify-between gap-4">

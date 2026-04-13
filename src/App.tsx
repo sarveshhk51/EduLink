@@ -14,6 +14,7 @@ import Leaderboard from "./pages/Leaderboard";
 import SectionDoubts from "./pages/SectionDoubts";
 import VendorScan from "./pages/VendorScan";
 import AdminPanel from "./pages/AdminPanel";
+import Stats from "./pages/Stats";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/section/:sectionId" element={<SectionDoubts />} />
             <Route path="/vendor-scan" element={<VendorScan />} />
             <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/stats" element={<Stats />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

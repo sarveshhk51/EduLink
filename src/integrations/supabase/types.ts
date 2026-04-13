@@ -261,6 +261,54 @@ export type Database = {
         }
         Relationships: []
       }
+      topic_stats: {
+        Row: {
+          answers_count: number
+          confidence_score: number
+          created_at: string
+          doubts_count: number
+          id: string
+          is_weak_topic: boolean
+          last_studied_at: string | null
+          revision_due_at: string | null
+          section_id: string
+          time_spent_minutes: number
+          updated_at: string
+          user_id: string
+          verified_count: number
+        }
+        Insert: {
+          answers_count?: number
+          confidence_score?: number
+          created_at?: string
+          doubts_count?: number
+          id?: string
+          is_weak_topic?: boolean
+          last_studied_at?: string | null
+          revision_due_at?: string | null
+          section_id: string
+          time_spent_minutes?: number
+          updated_at?: string
+          user_id: string
+          verified_count?: number
+        }
+        Update: {
+          answers_count?: number
+          confidence_score?: number
+          created_at?: string
+          doubts_count?: number
+          id?: string
+          is_weak_topic?: boolean
+          last_studied_at?: string | null
+          revision_due_at?: string | null
+          section_id?: string
+          time_spent_minutes?: number
+          updated_at?: string
+          user_id?: string
+          verified_count?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -279,6 +327,84 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      user_stats: {
+        Row: {
+          accuracy_percentage: number
+          created_at: string
+          id: string
+          last_active_date: string | null
+          overall_confidence_score: number
+          study_streak: number
+          total_answers_given: number
+          total_doubts_asked: number
+          total_study_time_minutes: number
+          updated_at: string
+          user_id: string
+          verified_answers: number
+        }
+        Insert: {
+          accuracy_percentage?: number
+          created_at?: string
+          id?: string
+          last_active_date?: string | null
+          overall_confidence_score?: number
+          study_streak?: number
+          total_answers_given?: number
+          total_doubts_asked?: number
+          total_study_time_minutes?: number
+          updated_at?: string
+          user_id: string
+          verified_answers?: number
+        }
+        Update: {
+          accuracy_percentage?: number
+          created_at?: string
+          id?: string
+          last_active_date?: string | null
+          overall_confidence_score?: number
+          study_streak?: number
+          total_answers_given?: number
+          total_doubts_asked?: number
+          total_study_time_minutes?: number
+          updated_at?: string
+          user_id?: string
+          verified_answers?: number
+        }
+        Relationships: []
+      }
+      weekly_activity: {
+        Row: {
+          accuracy_percentage: number
+          answers_given: number
+          created_at: string
+          doubts_asked: number
+          id: string
+          points_earned: number
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          accuracy_percentage?: number
+          answers_given?: number
+          created_at?: string
+          doubts_asked?: number
+          id?: string
+          points_earned?: number
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          accuracy_percentage?: number
+          answers_given?: number
+          created_at?: string
+          doubts_asked?: number
+          id?: string
+          points_earned?: number
+          user_id?: string
+          week_start?: string
         }
         Relationships: []
       }
