@@ -36,7 +36,8 @@ import {
   FileText,
   Upload,
   CreditCard,
-  Shield
+  Shield,
+  Brain
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -403,6 +404,16 @@ const Dashboard = () => {
           >
             <Award className="w-5 h-5 flex-shrink-0" />
             {!sidebarCollapsed && <span className="font-medium">Leaderboard</span>}
+          </Link>
+
+          {/* Stats */}
+          <Link
+            to="/stats"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5"
+            title={sidebarCollapsed ? "Stats" : undefined}
+          >
+            <Brain className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">FocusAI Stats</span>}
           </Link>
 
           {/* View ID Card - Always visible */}
