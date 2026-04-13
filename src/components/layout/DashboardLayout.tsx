@@ -176,7 +176,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const sidebarWidth = sidebarCollapsed ? "w-[70px]" : "w-[280px]";
 
   return (
-    <div className="min-h-screen bg-transparent flex relative">
+    <div className="h-screen overflow-hidden bg-transparent flex relative">
       <GradientBackground />
       {/* Sidebar */}
       <motion.aside
@@ -479,7 +479,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       </AlertDialog>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 h-screen overflow-y-auto">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 px-6 py-4">
           <div className="flex items-center justify-between">
