@@ -15,6 +15,7 @@ import SectionDoubts from "./pages/SectionDoubts";
 import VendorScan from "./pages/VendorScan";
 import AdminPanel from "./pages/AdminPanel";
 import Stats from "./pages/Stats";
+import Subjects from "./pages/Subjects";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
