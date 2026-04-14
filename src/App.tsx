@@ -39,6 +39,7 @@ const App = () => (
             <Route path="/vendor-scan" element={<VendorScan />} />
             <Route path="/admin" element={<AdminPanel />} />
             <Route path="/stats" element={<Stats />} />
+            <Route path="/subjects" element={<Subjects />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
