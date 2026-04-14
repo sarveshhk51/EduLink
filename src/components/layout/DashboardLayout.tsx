@@ -309,7 +309,20 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">FocusAI Stats</span>}
           </NavLink>
 
-          {/* View ID Card - Always visible */}
+          {/* Subjects */}
+          <NavLink
+            to="/subjects"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              activeRoute === "/subjects" && !showIDCard
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "Subjects" : undefined}
+          >
+            <BookOpen className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">Subjects</span>}
+          </NavLink>
+
           <button
             onClick={() => {
               if (userProfile?.id_card_url) {
