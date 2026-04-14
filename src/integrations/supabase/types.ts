@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_insights: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_read: boolean
+          priority: number
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          priority?: number
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          priority?: number
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       answers: {
         Row: {
           content: string
@@ -54,6 +87,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      daily_activity: {
+        Row: {
+          activity_date: string
+          answers_count: number
+          created_at: string
+          doubts_count: number
+          id: string
+          productivity_score: number
+          sessions_count: number
+          study_minutes: number
+          user_id: string
+        }
+        Insert: {
+          activity_date?: string
+          answers_count?: number
+          created_at?: string
+          doubts_count?: number
+          id?: string
+          productivity_score?: number
+          sessions_count?: number
+          study_minutes?: number
+          user_id: string
+        }
+        Update: {
+          activity_date?: string
+          answers_count?: number
+          created_at?: string
+          doubts_count?: number
+          id?: string
+          productivity_score?: number
+          sessions_count?: number
+          study_minutes?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       doubts: {
         Row: {
@@ -261,6 +330,83 @@ export type Database = {
         }
         Relationships: []
       }
+      study_sessions: {
+        Row: {
+          completion_percentage: number
+          created_at: string
+          duration_minutes: number
+          ended_at: string | null
+          focus_score: number
+          id: string
+          started_at: string
+          subject_id: string | null
+          user_id: string
+        }
+        Insert: {
+          completion_percentage?: number
+          created_at?: string
+          duration_minutes?: number
+          ended_at?: string | null
+          focus_score?: number
+          id?: string
+          started_at?: string
+          subject_id?: string | null
+          user_id: string
+        }
+        Update: {
+          completion_percentage?: number
+          created_at?: string
+          duration_minutes?: number
+          ended_at?: string | null
+          focus_score?: number
+          id?: string
+          started_at?: string
+          subject_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subjects: {
+        Row: {
+          color_tag: string
+          created_at: string
+          daily_target_minutes: number
+          id: string
+          name: string
+          total_time_minutes: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color_tag?: string
+          created_at?: string
+          daily_target_minutes?: number
+          id?: string
+          name: string
+          total_time_minutes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color_tag?: string
+          created_at?: string
+          daily_target_minutes?: number
+          id?: string
+          name?: string
+          total_time_minutes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       topic_stats: {
         Row: {
           answers_count: number
@@ -375,6 +521,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_streaks: {
+        Row: {
+          buffer_expiry_timestamp: string | null
+          created_at: string
+          current_streak: number
+          id: string
+          last_activity_timestamp: string | null
+          longest_streak: number
+          streak_start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          buffer_expiry_timestamp?: string | null
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_timestamp?: string | null
+          longest_streak?: number
+          streak_start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          buffer_expiry_timestamp?: string | null
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_timestamp?: string | null
+          longest_streak?: number
+          streak_start_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       weekly_activity: {
         Row: {
           accuracy_percentage: number
@@ -438,6 +620,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      update_user_streak: { Args: { p_user_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
