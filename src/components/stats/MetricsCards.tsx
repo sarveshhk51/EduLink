@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AnimatedCounter } from "./AnimatedCounter";
 
 interface MetricsCardsProps {
   totalStudyTime: number;
@@ -35,13 +36,16 @@ export const MetricsCards = ({
   accuracy,
   confidence,
 }: MetricsCardsProps) => {
+  const hours = Math.floor(totalStudyTime / 60);
+  const mins = totalStudyTime % 60;
+
   const cards = [
-    { icon: Clock, label: "Total Study Time", value: `${Math.floor(totalStudyTime / 60)}h ${totalStudyTime % 60}m`, color: "#8b5cf6", tip: "Total minutes studied across all subjects" },
-    { icon: Zap, label: "Focus Today", value: `${focusToday}m`, color: "#f59e0b", tip: "Minutes of focused study today" },
-    { icon: MessageSquare, label: "Doubts Asked", value: doubtsAsked, color: "#3b82f6", tip: "Total questions posted" },
-    { icon: CheckCircle, label: "Answers Given", value: answersGiven, color: "#22c55e", tip: "Total answers contributed" },
-    { icon: Target, label: "Accuracy", value: `${accuracy.toFixed(0)}%`, color: "#ef4444", tip: "Percentage of verified correct answers" },
-    { icon: TrendingUp, label: "Confidence", value: `${confidence.toFixed(0)}%`, color: "#06b6d4", tip: "Overall confidence score across topics" },
+    { icon: Clock, label: "Total Study Time", numValue: hours, suffix: `h ${mins}m`, useCounter: true, color: "#8b5cf6", tip: "Total minutes studied across all subjects" },
+    { icon: Zap, label: "Focus Today", numValue: focusToday, suffix: "m", useCounter: true, color: "#f59e0b", tip: "Minutes of focused study today" },
+    { icon: MessageSquare, label: "Doubts Asked", numValue: doubtsAsked, suffix: "", useCounter: true, color: "#3b82f6", tip: "Total questions posted" },
+    { icon: CheckCircle, label: "Answers Given", numValue: answersGiven, suffix: "", useCounter: true, color: "#22c55e", tip: "Total answers contributed" },
+    { icon: Target, label: "Accuracy", numValue: accuracy, suffix: "%", useCounter: true, color: "#ef4444", tip: "Percentage of verified correct answers" },
+    { icon: TrendingUp, label: "Confidence", numValue: confidence, suffix: "%", useCounter: true, color: "#06b6d4", tip: "Overall confidence score across topics" },
   ];
 
   return (
@@ -54,10 +58,15 @@ export const MetricsCards = ({
               variants={fadeUp}
               initial="hidden"
               animate="visible"
-              whileHover={{ scale: 1.04, transition: { duration: 0.2 } }}
-              className="bg-slate-900/60 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:border-white/20 transition-colors cursor-default"
+              whileHover={{
+                scale: 1.04,
+                transition: { duration: 0.2 },
+              }}
+              className="relative bg-slate-900/60 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:border-white/20 transition-colors cursor-default group overflow-hidden"
             >
-              <div className="flex items-center gap-3">
+              {/* Hover glow */}
+              <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-20 transition-opacity duration-300 blur-xl" style={{ background: `linear-gradient(135deg, ${card.color}, transparent)` }} />
+              <div className="relative flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: `${card.color}15` }}
@@ -66,7 +75,9 @@ export const MetricsCards = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-slate-500 text-[11px] truncate">{card.label}</p>
-                  <p className="text-lg font-bold text-white">{card.value}</p>
+                  <p className="text-lg font-bold text-white">
+                    <AnimatedCounter value={card.numValue} suffix={card.suffix} />
+                  </p>
                 </div>
               </div>
             </motion.div>
