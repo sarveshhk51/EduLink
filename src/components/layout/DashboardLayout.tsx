@@ -337,7 +337,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             <Calendar className="w-5 h-5 flex-shrink-0" />
             {!sidebarCollapsed && <span className="font-medium">AI Timetable</span>}
           </NavLink>
-
+          <button
             onClick={() => {
               if (userProfile?.id_card_url) {
                 setShowIDCard(true);
