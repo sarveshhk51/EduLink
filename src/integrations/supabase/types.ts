@@ -171,6 +171,36 @@ export type Database = {
           },
         ]
       }
+      generated_timetables: {
+        Row: {
+          created_at: string
+          fitness_score: number
+          id: string
+          is_active: boolean
+          timetable_data: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          fitness_score?: number
+          id?: string
+          is_active?: boolean
+          timetable_data?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          fitness_score?: number
+          id?: string
+          is_active?: boolean
+          timetable_data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -406,6 +436,102 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      timetable_configs: {
+        Row: {
+          break_duration_minutes: number
+          break_frequency_slots: number
+          created_at: string
+          daily_target_hours: number
+          id: string
+          preferred_slots: string[]
+          updated_at: string
+          user_id: string
+          weekly_available_hours: number
+        }
+        Insert: {
+          break_duration_minutes?: number
+          break_frequency_slots?: number
+          created_at?: string
+          daily_target_hours?: number
+          id?: string
+          preferred_slots?: string[]
+          updated_at?: string
+          user_id: string
+          weekly_available_hours?: number
+        }
+        Update: {
+          break_duration_minutes?: number
+          break_frequency_slots?: number
+          created_at?: string
+          daily_target_hours?: number
+          id?: string
+          preferred_slots?: string[]
+          updated_at?: string
+          user_id?: string
+          weekly_available_hours?: number
+        }
+        Relationships: []
+      }
+      timetable_slots: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          id: string
+          is_completed: boolean
+          is_missed: boolean
+          slot_type: string
+          start_time: string
+          subject_id: string | null
+          subject_name: string
+          timetable_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          id?: string
+          is_completed?: boolean
+          is_missed?: boolean
+          slot_type?: string
+          start_time: string
+          subject_id?: string | null
+          subject_name: string
+          timetable_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          is_completed?: boolean
+          is_missed?: boolean
+          slot_type?: string
+          start_time?: string
+          subject_id?: string | null
+          subject_name?: string
+          timetable_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_slots_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetable_slots_timetable_id_fkey"
+            columns: ["timetable_id"]
+            isOneToOne: false
+            referencedRelation: "generated_timetables"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       topic_stats: {
         Row: {
