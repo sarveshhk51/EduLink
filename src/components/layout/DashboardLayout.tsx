@@ -20,7 +20,8 @@ import {
   CreditCard,
   Upload,
   BadgeCheck,
-  Brain
+  Brain,
+  Calendar
 } from "lucide-react";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { ProfileMenu } from "@/components/ProfileMenu";
