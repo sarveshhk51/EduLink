@@ -324,7 +324,20 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Subjects</span>}
           </NavLink>
 
-          <button
+          {/* AI Timetable */}
+          <NavLink
+            to="/timetable"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+              activeRoute === "/timetable" && !showIDCard
+                ? "bg-amber-500/20 text-amber-400"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            } ${sidebarCollapsed ? "justify-center" : ""}`}
+            title={sidebarCollapsed ? "AI Timetable" : undefined}
+          >
+            <Calendar className="w-5 h-5 flex-shrink-0" />
+            {!sidebarCollapsed && <span className="font-medium">AI Timetable</span>}
+          </NavLink>
+
             onClick={() => {
               if (userProfile?.id_card_url) {
                 setShowIDCard(true);
