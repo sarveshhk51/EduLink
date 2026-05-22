@@ -81,13 +81,24 @@ const Subjects = () => {
       name: newName.trim(),
       color_tag: newColor,
       daily_target_minutes: newTarget,
-    });
+      exam_date: newExamDate || null,
+      exam_name: newExamName.trim() || null,
+      priority: newPriority,
+    } as any);
     if (!error) {
       toast({ title: "Subject added!" });
       setNewName("");
+      setNewExamDate("");
+      setNewExamName("");
+      setNewPriority(3);
       setShowAdd(false);
       fetchSubjects();
     }
+  };
+
+  const updatePriority = async (id: string, priority: number) => {
+    await supabase.from("subjects").update({ priority } as any).eq("id", id);
+    setSubjects(s => s.map(x => x.id === id ? { ...x, priority } : x));
   };
 
   const deleteSubject = async (id: string) => {
