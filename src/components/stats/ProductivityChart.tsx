@@ -75,10 +75,10 @@ export const ProductivityChart = ({ weeklyData }: ProductivityChartProps) => {
         {/* Legend */}
         <div className="flex items-center gap-4 mt-3 text-xs text-slate-500">
           <span className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-indigo-500" /> Mo 3
+            <div className="w-2 h-2 rounded-full bg-indigo-500" /> Doubts
           </span>
           <span className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-cyan-500" /> Metrics 2
+            <div className="w-2 h-2 rounded-full bg-cyan-500" /> Answers
           </span>
         </div>
       </div>
