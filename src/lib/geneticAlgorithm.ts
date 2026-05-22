@@ -169,11 +169,11 @@ function fitness(chromosome: Chromosome, config: GAConfig): number {
     }
   }
 
-  const totalPriority = subjects.reduce((a, b) => a + b.priority, 0);
+  const totalPriority = subjects.reduce((a, b) => a + effectivePriority(b), 0);
   const totalStudyMins = Object.values(subjectMinutes).reduce((a, b) => a + b, 0);
   
   for (const s of subjects) {
-    const expected = (s.priority / totalPriority) * totalStudyMins;
+    const expected = (effectivePriority(s) / totalPriority) * totalStudyMins;
     const actual = subjectMinutes[s.id] || 0;
     const deviation = Math.abs(actual - expected) / Math.max(expected, 1);
     score -= deviation * 10;
