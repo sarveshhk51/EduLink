@@ -364,6 +364,8 @@ const Timetable = () => {
                   slotDbIdMap={slotDbIdMap}
                   activeStudySlot={activeStudySlot}
                   timerSeconds={timerSeconds}
+                  subjects={subjects.map(s => ({ id: s.id, name: s.name, color: s.color_tag }))}
+                  onEditSlot={handleEditSlot}
                 />
               </motion.div>
             )}
