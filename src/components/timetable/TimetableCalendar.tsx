@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { to12Hour } from "@/lib/timeFormat";
 import type { TimetableSlot } from "@/lib/geneticAlgorithm";
+
+interface CalSubject { id: string; name: string; color: string; }
 
 interface TimetableCalendarProps {
   slots: TimetableSlot[];
@@ -13,6 +16,8 @@ interface TimetableCalendarProps {
   slotDbIdMap: Map<string, string>; // "day-startTime" => db id
   activeStudySlot: string | null;
   timerSeconds: number;
+  subjects?: CalSubject[];
+  onEditSlot?: (slotDbId: string, newSubjectId: string) => void;
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
