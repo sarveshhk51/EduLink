@@ -342,7 +342,7 @@ const Subjects = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs text-slate-400 mb-2">
+                  <div className="flex items-center gap-4 text-xs text-slate-400 mb-2 flex-wrap">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {Math.floor(subject.total_time_minutes / 60)}h {subject.total_time_minutes % 60}m total
@@ -350,6 +350,33 @@ const Subjects = () => {
                     <span className="flex items-center gap-1">
                       <Target className="w-3 h-3" />
                       {subject.daily_target_minutes}m daily goal
+                    </span>
+                    {(() => {
+                      const d = daysUntil(subject.exam_date);
+                      if (d === null) return null;
+                      const urgent = d <= 7;
+                      const past = d < 0;
+                      return (
+                        <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
+                          past ? "bg-slate-700/40 text-slate-500"
+                            : urgent ? "bg-red-500/20 text-red-400"
+                            : d <= 30 ? "bg-amber-500/20 text-amber-400"
+                            : "bg-violet-500/20 text-violet-300"
+                        }`}>
+                          <CalendarDays className="w-3 h-3" />
+                          {subject.exam_name || "Exam"}: {past ? "past" : d === 0 ? "today" : `${d}d`}
+                        </span>
+                      );
+                    })()}
+                    <span className="flex items-center gap-1">
+                      <Flame className="w-3 h-3 text-amber-400" />
+                      <select
+                        value={subject.priority ?? 3}
+                        onChange={(e) => updatePriority(subject.id, Number(e.target.value))}
+                        className="bg-transparent text-slate-300 text-xs outline-none cursor-pointer hover:text-white"
+                      >
+                        {[1, 2, 3, 4, 5].map(p => <option key={p} value={p} className="bg-slate-800">P{p}</option>)}
+                      </select>
                     </span>
                   </div>
 
