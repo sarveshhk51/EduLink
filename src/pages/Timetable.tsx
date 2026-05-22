@@ -94,10 +94,27 @@ const Timetable = () => {
         const idMap = new Map<string, string>();
         const completed = new Set<string>();
         const missed = new Set<string>();
+        const toAutoMiss: string[] = [];
+        const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
         for (const s of dbSlots as any[]) {
           idMap.set(`${s.day_of_week}-${s.start_time}`, s.id);
           if (s.is_completed) completed.add(s.id);
           if (s.is_missed) missed.add(s.id);
+          // Auto-detect missed: past day OR (today AND endTime passed) AND not completed/missed AND not break
+          if (s.slot_type !== "break" && !s.is_completed && !s.is_missed) {
+            const [eh, em] = (s.end_time || "00:00").split(":").map(Number);
+            const endMin = eh * 60 + em;
+            const isPast = s.day_of_week < todayIdx || (s.day_of_week === todayIdx && endMin < nowMin);
+            if (isPast) {
+              missed.add(s.id);
+              toAutoMiss.push(s.id);
+            }
+          }
+        }
+        // Persist auto-detected missed slots
+        if (toAutoMiss.length > 0) {
+          await supabase.from("timetable_slots").update({ is_missed: true } as any).in("id", toAutoMiss);
         }
         setSlotDbIdMap(idMap);
         setCompletedSlotIds(completed);
