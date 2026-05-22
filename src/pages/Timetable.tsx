@@ -60,7 +60,7 @@ const Timetable = () => {
   };
 
   const loadSubjects = async () => {
-    const { data } = await supabase.from("subjects").select("id, name, color_tag, daily_target_minutes").eq("user_id", user!.id);
+    const { data } = await supabase.from("subjects").select("id, name, color_tag, daily_target_minutes, priority, exam_date").eq("user_id", user!.id);
     if (data) setSubjects(data as any);
   };
 
