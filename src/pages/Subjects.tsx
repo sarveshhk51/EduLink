@@ -217,6 +217,42 @@ const Subjects = () => {
                     className="w-full accent-indigo-500"
                   />
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-slate-400 text-sm mb-2 block flex items-center gap-1">
+                      <CalendarDays className="w-3 h-3" /> Exam Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={newExamDate}
+                      onChange={(e) => setNewExamDate(e.target.value)}
+                      className="bg-slate-800 border-slate-700 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 text-sm mb-2 block">Exam Name (optional)</label>
+                    <Input
+                      placeholder="Midterm, Final…"
+                      value={newExamName}
+                      onChange={(e) => setNewExamName(e.target.value)}
+                      className="bg-slate-800 border-slate-700 text-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-slate-400 text-sm mb-2 block">
+                    Priority: {newPriority} {newPriority >= 4 ? "🔥" : ""}
+                  </label>
+                  <input
+                    type="range"
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={newPriority}
+                    onChange={(e) => setNewPriority(Number(e.target.value))}
+                    className="w-full accent-amber-500"
+                  />
+                </div>
                 <Button onClick={addSubject} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
                   Add Subject
                 </Button>
