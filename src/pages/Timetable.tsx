@@ -261,6 +261,25 @@ const Timetable = () => {
     toast({ title: `Session completed: ${minutes} min 🎉` });
   };
 
+  const handleEditSlot = async (slotDbId: string, newSubjectId: string) => {
+    if (!user) return;
+    const subj = subjects.find(s => s.id === newSubjectId);
+    if (!subj) return;
+    await supabase.from("timetable_slots").update({
+      subject_id: subj.id,
+      subject_name: subj.name,
+    } as any).eq("id", slotDbId);
+    // Update local state
+    setTimetableSlots(prev => prev.map(s => {
+      const k = `${s.day}-${s.startTime}`;
+      if (slotDbIdMap.get(k) === slotDbId) {
+        return { ...s, subjectId: subj.id, subjectName: subj.name, color: subj.color_tag };
+      }
+      return s;
+    }));
+    toast({ title: "Slot updated" });
+  };
+
   const totalStudySlots = timetableSlots.filter(s => s.type !== "break").length;
   const totalStudyMinutes = totalStudySlots * 45;
 
