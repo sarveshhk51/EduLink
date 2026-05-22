@@ -32,9 +32,12 @@ export const TimetableCalendar = ({
   slotDbIdMap,
   activeStudySlot,
   timerSeconds,
+  subjects = [],
+  onEditSlot,
 }: TimetableCalendarProps) => {
   const [viewMode, setViewMode] = useState<"week" | "day">("week");
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
+  const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
 
   const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
 
