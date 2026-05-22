@@ -126,14 +126,14 @@ function createRandomChromosome(config: GAConfig): Chromosome {
         continue;
       }
 
-      // Pick a subject weighted by priority
-      const weights = subjects.map(s => s.priority);
+      // Pick a subject weighted by effective priority (boosted by exam proximity)
+      const weights = subjects.map(s => effectivePriority(s));
       const totalWeight = weights.reduce((a, b) => a + b, 0);
       let rand = Math.random() * totalWeight;
       let chosen = subjects[0];
-      for (const s of subjects) {
-        rand -= s.priority;
-        if (rand <= 0) { chosen = s; break; }
+      for (let si = 0; si < subjects.length; si++) {
+        rand -= weights[si];
+        if (rand <= 0) { chosen = subjects[si]; break; }
       }
 
       // Occasionally add revision slot
