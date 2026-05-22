@@ -89,19 +89,43 @@ export const TimetableCalendar = ({
         <div className="flex items-center justify-between ml-2">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <p className={`text-sm font-semibold truncate ${
-                isBreak ? "text-slate-400" : "text-white"
-              }`}>
-                {slot.subjectName}
-              </p>
+              {editingSlotId === dbId && onEditSlot && subjects.length > 0 ? (
+                <select
+                  autoFocus
+                  defaultValue={slot.subjectId || ""}
+                  onBlur={() => setEditingSlotId(null)}
+                  onChange={(e) => {
+                    onEditSlot(dbId, e.target.value);
+                    setEditingSlotId(null);
+                  }}
+                  className="bg-slate-800 text-white text-xs rounded px-1 py-0.5 outline-none border border-violet-500/50"
+                >
+                  {subjects.map(s => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+              ) : (
+                <p
+                  className={`text-sm font-semibold truncate ${isBreak ? "text-slate-400" : "text-white"} ${!isBreak && onEditSlot ? "cursor-pointer hover:text-violet-300" : ""}`}
+                  onClick={() => !isBreak && onEditSlot && dbId && setEditingSlotId(dbId)}
+                  title={!isBreak && onEditSlot ? "Click to change subject" : undefined}
+                >
+                  {slot.subjectName}
+                </p>
+              )}
               {slot.type === "revision" && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-medium">
                   Revision
                 </span>
               )}
+              {isMissed && !isCompleted && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-400 font-medium flex items-center gap-0.5">
+                  <AlertCircle className="w-2.5 h-2.5" /> Missed
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {slot.startTime} – {slot.endTime}
+              {to12Hour(slot.startTime)} – {to12Hour(slot.endTime)}
             </p>
           </div>
 
@@ -123,9 +147,13 @@ export const TimetableCalendar = ({
             )}
 
             {isMissed && !isCompleted && (
-              <div className="w-6 h-6 rounded-full bg-red-500/20 flex items-center justify-center">
+              <motion.div
+                animate={{ scale: [1, 1.15, 1] }}
+                transition={{ repeat: Infinity, duration: 2 }}
+                className="w-6 h-6 rounded-full bg-red-500/30 flex items-center justify-center shadow-lg shadow-red-500/30"
+              >
                 <X className="w-3.5 h-3.5 text-red-400" />
-              </div>
+              </motion.div>
             )}
 
             {!isBreak && !isCompleted && !isMissed && isToday && !isActive && (
@@ -146,6 +174,16 @@ export const TimetableCalendar = ({
               >
                 Done
               </Button>
+            )}
+
+            {!isBreak && onEditSlot && !isActive && (
+              <button
+                onClick={() => dbId && setEditingSlotId(dbId)}
+                className="text-slate-500 hover:text-violet-300 p-1"
+                title="Edit subject"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
             )}
           </div>
         </div>
