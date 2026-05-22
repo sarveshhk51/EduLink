@@ -155,12 +155,13 @@ const Timetable = () => {
       return;
     }
 
-    const gaSubjects: GASubject[] = subjects.map((s, i) => ({
+    const gaSubjects: GASubject[] = subjects.map((s) => ({
       id: s.id,
       name: s.name,
       color: s.color_tag,
-      priority: Math.max(1, 5 - i), // First subjects get higher priority
+      priority: s.priority || 3,
       dailyTarget: s.daily_target_minutes,
+      examDate: s.exam_date || null,
     }));
 
     const gaConfig: GAConfig = {
