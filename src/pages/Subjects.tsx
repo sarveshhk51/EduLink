@@ -9,6 +9,8 @@ import {
   Clock,
   Target,
   Trash2,
+  CalendarDays,
+  Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
+import { daysUntil } from "@/lib/timeFormat";
 
 interface Subject {
   id: string;
@@ -24,6 +27,9 @@ interface Subject {
   color_tag: string;
   daily_target_minutes: number;
   total_time_minutes: number;
+  exam_date?: string | null;
+  exam_name?: string | null;
+  priority?: number | null;
 }
 
 const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"];
@@ -38,6 +44,9 @@ const Subjects = () => {
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(COLORS[0]);
   const [newTarget, setNewTarget] = useState(30);
+  const [newExamDate, setNewExamDate] = useState("");
+  const [newExamName, setNewExamName] = useState("");
+  const [newPriority, setNewPriority] = useState(3);
   const [activeTimer, setActiveTimer] = useState<string | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
