@@ -17,6 +17,8 @@ interface Subject {
   name: string;
   color_tag: string;
   daily_target_minutes: number;
+  priority?: number | null;
+  exam_date?: string | null;
 }
 
 const Timetable = () => {
