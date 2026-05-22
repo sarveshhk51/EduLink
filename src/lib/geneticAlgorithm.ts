@@ -6,6 +6,28 @@ export interface GASubject {
   color: string;
   priority: number; // 1-5, higher = more important
   dailyTarget: number; // minutes
+  examDate?: string | null; // ISO date YYYY-MM-DD
+}
+
+/**
+ * Effective priority that boosts subjects with upcoming exams.
+ * - exam in <=3 days: +4 boost (max weight)
+ * - exam in <=7 days: +3
+ * - exam in <=14 days: +2
+ * - exam in <=30 days: +1
+ */
+export function effectivePriority(s: GASubject): number {
+  let p = s.priority || 3;
+  if (s.examDate) {
+    const days = Math.ceil((new Date(s.examDate).getTime() - Date.now()) / 86400000);
+    if (days >= 0) {
+      if (days <= 3) p += 4;
+      else if (days <= 7) p += 3;
+      else if (days <= 14) p += 2;
+      else if (days <= 30) p += 1;
+    }
+  }
+  return Math.max(1, Math.min(p, 10));
 }
 
 export interface GAConfig {
