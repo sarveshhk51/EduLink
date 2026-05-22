@@ -6,6 +6,28 @@ export interface GASubject {
   color: string;
   priority: number; // 1-5, higher = more important
   dailyTarget: number; // minutes
+  examDate?: string | null; // ISO date YYYY-MM-DD
+}
+
+/**
+ * Effective priority that boosts subjects with upcoming exams.
+ * - exam in <=3 days: +4 boost (max weight)
+ * - exam in <=7 days: +3
+ * - exam in <=14 days: +2
+ * - exam in <=30 days: +1
+ */
+export function effectivePriority(s: GASubject): number {
+  let p = s.priority || 3;
+  if (s.examDate) {
+    const days = Math.ceil((new Date(s.examDate).getTime() - Date.now()) / 86400000);
+    if (days >= 0) {
+      if (days <= 3) p += 4;
+      else if (days <= 7) p += 3;
+      else if (days <= 14) p += 2;
+      else if (days <= 30) p += 1;
+    }
+  }
+  return Math.max(1, Math.min(p, 10));
 }
 
 export interface GAConfig {
@@ -104,14 +126,14 @@ function createRandomChromosome(config: GAConfig): Chromosome {
         continue;
       }
 
-      // Pick a subject weighted by priority
-      const weights = subjects.map(s => s.priority);
+      // Pick a subject weighted by effective priority (boosted by exam proximity)
+      const weights = subjects.map(s => effectivePriority(s));
       const totalWeight = weights.reduce((a, b) => a + b, 0);
       let rand = Math.random() * totalWeight;
       let chosen = subjects[0];
-      for (const s of subjects) {
-        rand -= s.priority;
-        if (rand <= 0) { chosen = s; break; }
+      for (let si = 0; si < subjects.length; si++) {
+        rand -= weights[si];
+        if (rand <= 0) { chosen = subjects[si]; break; }
       }
 
       // Occasionally add revision slot
@@ -147,11 +169,11 @@ function fitness(chromosome: Chromosome, config: GAConfig): number {
     }
   }
 
-  const totalPriority = subjects.reduce((a, b) => a + b.priority, 0);
+  const totalPriority = subjects.reduce((a, b) => a + effectivePriority(b), 0);
   const totalStudyMins = Object.values(subjectMinutes).reduce((a, b) => a + b, 0);
   
   for (const s of subjects) {
-    const expected = (s.priority / totalPriority) * totalStudyMins;
+    const expected = (effectivePriority(s) / totalPriority) * totalStudyMins;
     const actual = subjectMinutes[s.id] || 0;
     const deviation = Math.abs(actual - expected) / Math.max(expected, 1);
     score -= deviation * 10;

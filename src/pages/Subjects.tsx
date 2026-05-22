@@ -9,6 +9,8 @@ import {
   Clock,
   Target,
   Trash2,
+  CalendarDays,
+  Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
+import { daysUntil } from "@/lib/timeFormat";
 
 interface Subject {
   id: string;
@@ -24,6 +27,9 @@ interface Subject {
   color_tag: string;
   daily_target_minutes: number;
   total_time_minutes: number;
+  exam_date?: string | null;
+  exam_name?: string | null;
+  priority?: number | null;
 }
 
 const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"];
@@ -38,6 +44,9 @@ const Subjects = () => {
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(COLORS[0]);
   const [newTarget, setNewTarget] = useState(30);
+  const [newExamDate, setNewExamDate] = useState("");
+  const [newExamName, setNewExamName] = useState("");
+  const [newPriority, setNewPriority] = useState(3);
   const [activeTimer, setActiveTimer] = useState<string | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
@@ -72,13 +81,24 @@ const Subjects = () => {
       name: newName.trim(),
       color_tag: newColor,
       daily_target_minutes: newTarget,
-    });
+      exam_date: newExamDate || null,
+      exam_name: newExamName.trim() || null,
+      priority: newPriority,
+    } as any);
     if (!error) {
       toast({ title: "Subject added!" });
       setNewName("");
+      setNewExamDate("");
+      setNewExamName("");
+      setNewPriority(3);
       setShowAdd(false);
       fetchSubjects();
     }
+  };
+
+  const updatePriority = async (id: string, priority: number) => {
+    await supabase.from("subjects").update({ priority } as any).eq("id", id);
+    setSubjects(s => s.map(x => x.id === id ? { ...x, priority } : x));
   };
 
   const deleteSubject = async (id: string) => {
@@ -197,6 +217,42 @@ const Subjects = () => {
                     className="w-full accent-indigo-500"
                   />
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-slate-400 text-sm mb-2 block flex items-center gap-1">
+                      <CalendarDays className="w-3 h-3" /> Exam Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={newExamDate}
+                      onChange={(e) => setNewExamDate(e.target.value)}
+                      className="bg-slate-800 border-slate-700 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-slate-400 text-sm mb-2 block">Exam Name (optional)</label>
+                    <Input
+                      placeholder="Midterm, Final…"
+                      value={newExamName}
+                      onChange={(e) => setNewExamName(e.target.value)}
+                      className="bg-slate-800 border-slate-700 text-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-slate-400 text-sm mb-2 block">
+                    Priority: {newPriority} {newPriority >= 4 ? "🔥" : ""}
+                  </label>
+                  <input
+                    type="range"
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={newPriority}
+                    onChange={(e) => setNewPriority(Number(e.target.value))}
+                    className="w-full accent-amber-500"
+                  />
+                </div>
                 <Button onClick={addSubject} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
                   Add Subject
                 </Button>
@@ -286,7 +342,7 @@ const Subjects = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs text-slate-400 mb-2">
+                  <div className="flex items-center gap-4 text-xs text-slate-400 mb-2 flex-wrap">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {Math.floor(subject.total_time_minutes / 60)}h {subject.total_time_minutes % 60}m total
@@ -294,6 +350,33 @@ const Subjects = () => {
                     <span className="flex items-center gap-1">
                       <Target className="w-3 h-3" />
                       {subject.daily_target_minutes}m daily goal
+                    </span>
+                    {(() => {
+                      const d = daysUntil(subject.exam_date);
+                      if (d === null) return null;
+                      const urgent = d <= 7;
+                      const past = d < 0;
+                      return (
+                        <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
+                          past ? "bg-slate-700/40 text-slate-500"
+                            : urgent ? "bg-red-500/20 text-red-400"
+                            : d <= 30 ? "bg-amber-500/20 text-amber-400"
+                            : "bg-violet-500/20 text-violet-300"
+                        }`}>
+                          <CalendarDays className="w-3 h-3" />
+                          {subject.exam_name || "Exam"}: {past ? "past" : d === 0 ? "today" : `${d}d`}
+                        </span>
+                      );
+                    })()}
+                    <span className="flex items-center gap-1">
+                      <Flame className="w-3 h-3 text-amber-400" />
+                      <select
+                        value={subject.priority ?? 3}
+                        onChange={(e) => updatePriority(subject.id, Number(e.target.value))}
+                        className="bg-transparent text-slate-300 text-xs outline-none cursor-pointer hover:text-white"
+                      >
+                        {[1, 2, 3, 4, 5].map(p => <option key={p} value={p} className="bg-slate-800">P{p}</option>)}
+                      </select>
                     </span>
                   </div>
 

@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Clock, MoreVertical } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface WeeklyData {
   week_start: string;
@@ -14,12 +17,65 @@ interface WeeklyStudyChartProps {
   weeklyData: WeeklyData[];
 }
 
+interface Subject { id: string; name: string; color_tag: string; }
+interface SessionRow { subject_id: string | null; duration_minutes: number; started_at: string; }
+
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+// Get this week's Monday (local)
+function getWeekStart(): Date {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
 export const WeeklyStudyChart = ({ weeklyData }: WeeklyStudyChartProps) => {
-  // Create bar data from weekly data for visualization  
-  const maxVal = Math.max(...weeklyData.map((w) => w.doubts_asked + w.answers_given), 1);
-  const hours = [0, 3, 5, 7, 10].reverse();
+  const { user } = useAuth();
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  // dayMinutes[dayIdx][subjectId] = minutes
+  const [dayMinutes, setDayMinutes] = useState<Record<number, Record<string, number>>>({});
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data: subs } = await supabase
+        .from("subjects")
+        .select("id, name, color_tag")
+        .eq("user_id", user.id);
+      const subjectList = (subs as Subject[]) || [];
+      setSubjects(subjectList);
+
+      const weekStart = getWeekStart();
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+
+      const { data: sessions } = await supabase
+        .from("study_sessions")
+        .select("subject_id, duration_minutes, started_at")
+        .eq("user_id", user.id)
+        .gte("started_at", weekStart.toISOString())
+        .lt("started_at", weekEnd.toISOString());
+
+      const grid: Record<number, Record<string, number>> = {};
+      for (let i = 0; i < 7; i++) grid[i] = {};
+      for (const s of (sessions as SessionRow[]) || []) {
+        if (!s.subject_id) continue;
+        const sd = new Date(s.started_at);
+        const day = sd.getDay() === 0 ? 6 : sd.getDay() - 1;
+        grid[day][s.subject_id] = (grid[day][s.subject_id] || 0) + (s.duration_minutes || 0);
+      }
+      setDayMinutes(grid);
+    })();
+  }, [user]);
+
+  const dayTotals = DAYS.map((_, i) =>
+    Object.values(dayMinutes[i] || {}).reduce((a, b) => a + b, 0)
+  );
+  const maxVal = Math.max(...dayTotals, 60);
+  const ticks = [maxVal, Math.round(maxVal * 0.5), 0];
 
   return (
     <motion.div
@@ -42,49 +98,80 @@ export const WeeklyStudyChart = ({ weeklyData }: WeeklyStudyChartProps) => {
 
         <div className="flex">
           <div className="flex flex-col justify-between text-[10px] text-slate-500 pr-2 h-32">
-            {hours.map((h) => (
-              <span key={h}>{h} MM</span>
+            {ticks.map((t, i) => (
+              <span key={i}>{t} min</span>
             ))}
           </div>
           <div className="flex-1 flex items-end gap-2 h-32">
             {DAYS.map((day, idx) => {
-              const weekData = weeklyData[idx % weeklyData.length];
-              const value = weekData ? weekData.doubts_asked + weekData.answers_given : 0;
-              const height = Math.max((value / maxVal) * 100, 5);
+              const dayMap = dayMinutes[idx] || {};
+              const total = dayTotals[idx];
+              const heightPct = Math.max((total / maxVal) * 100, total > 0 ? 5 : 1);
 
               return (
                 <Tooltip key={day}>
                   <TooltipTrigger asChild>
-                    <div className="flex-1 flex flex-col items-center gap-1">
+                    <div className="flex-1 flex flex-col items-center gap-1 cursor-pointer">
                       <motion.div
                         initial={{ height: 0 }}
-                        animate={{ height: `${height}%` }}
+                        animate={{ height: `${heightPct}%` }}
                         transition={{ delay: idx * 0.08, duration: 0.6, ease: "easeOut" }}
-                        className="w-full rounded-t-lg bg-gradient-to-t from-blue-600/60 to-blue-400/30 cursor-pointer hover:from-blue-600/80 hover:to-blue-400/50 transition-colors"
-                      />
+                        className="w-full rounded-t-lg overflow-hidden flex flex-col-reverse"
+                      >
+                        {subjects.map((s) => {
+                          const mins = dayMap[s.id] || 0;
+                          if (mins === 0) return null;
+                          const segPct = (mins / total) * 100;
+                          return (
+                            <div
+                              key={s.id}
+                              style={{ height: `${segPct}%`, backgroundColor: s.color_tag, opacity: 0.85 }}
+                              className="w-full"
+                            />
+                          );
+                        })}
+                        {total === 0 && (
+                          <div className="w-full h-full bg-slate-700/30" />
+                        )}
+                      </motion.div>
                     </div>
                   </TooltipTrigger>
                   <TooltipContent className="bg-slate-800 border-slate-700 text-white text-xs">
-                    {day}: {value} activities
+                    <p className="font-semibold mb-1">{day}: {total} min total</p>
+                    {subjects.map(s => {
+                      const m = dayMap[s.id] || 0;
+                      if (m === 0) return null;
+                      return (
+                        <p key={s.id} style={{ color: s.color_tag }}>
+                          {s.name}: {m} min
+                        </p>
+                      );
+                    })}
+                    {total === 0 && <p className="text-slate-500">No sessions</p>}
                   </TooltipContent>
                 </Tooltip>
               );
             })}
           </div>
         </div>
-        <div className="flex pl-8 mt-1">
+        <div className="flex pl-12 mt-1">
           {DAYS.map((day) => (
             <div key={day} className="flex-1 text-center text-[10px] text-slate-500">{day}</div>
           ))}
         </div>
 
-        {/* Legend */}
+        {/* Legend — only user subjects */}
         <div className="flex items-center gap-3 mt-3 text-xs text-slate-500 flex-wrap">
-          <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500" /> Study</span>
-          <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-amber-500" /> Active 2</span>
-          <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-indigo-500" /> Physs</span>
-          <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-red-500" /> Snoo 2</span>
-          <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-cyan-500" /> Toomatics</span>
+          {subjects.length === 0 ? (
+            <span className="text-slate-600">Add subjects to see breakdown</span>
+          ) : (
+            subjects.map(s => (
+              <span key={s.id} className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color_tag }} />
+                {s.name}
+              </span>
+            ))
+          )}
         </div>
       </div>
     </motion.div>

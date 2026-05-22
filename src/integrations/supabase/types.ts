@@ -409,8 +409,11 @@ export type Database = {
           color_tag: string
           created_at: string
           daily_target_minutes: number
+          exam_date: string | null
+          exam_name: string | null
           id: string
           name: string
+          priority: number
           total_time_minutes: number
           updated_at: string
           user_id: string
@@ -419,8 +422,11 @@ export type Database = {
           color_tag?: string
           created_at?: string
           daily_target_minutes?: number
+          exam_date?: string | null
+          exam_name?: string | null
           id?: string
           name: string
+          priority?: number
           total_time_minutes?: number
           updated_at?: string
           user_id: string
@@ -429,8 +435,11 @@ export type Database = {
           color_tag?: string
           created_at?: string
           daily_target_minutes?: number
+          exam_date?: string | null
+          exam_name?: string | null
           id?: string
           name?: string
+          priority?: number
           total_time_minutes?: number
           updated_at?: string
           user_id?: string
