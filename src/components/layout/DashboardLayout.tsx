@@ -195,11 +195,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   return (
     <div className="h-screen overflow-hidden bg-transparent flex relative">
       <GradientBackground />
-      {/* Sidebar */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: sidebarOpen ? 0 : -280 }}
-        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300 overflow-y-auto`}
+      {/* Sidebar - static, no remount animation */}
+      <aside
+        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-[width] duration-300 overflow-y-auto ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
       >
         {/* Logo - Static, no navigation */}
         <div className="p-4 border-b border-white/10">
