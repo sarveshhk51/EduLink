@@ -249,33 +249,26 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 <span className="font-medium">Sections</span>
               </div>
               <div className="space-y-1 ml-4">
-                {sections.map((section, index) => {
+                {sections.map((section) => {
                   const IconComponent = getIconComponent(section.icon);
                   const isActive = activeRoute === `/section/${section.id}` && !showIDCard;
-                  
                   return (
-                    <motion.div
+                    <NavLink
                       key={section.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
+                      to={`/section/${section.id}`}
+                      className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-slate-400 hover:text-white hover:bg-white/5"
+                      }`}
                     >
-                      <NavLink
-                        to={`/section/${section.id}`}
-                        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
-                          isActive
-                            ? "bg-white/10 text-white"
-                            : "text-slate-400 hover:text-white hover:bg-white/5"
-                        }`}
-                      >
-                        <div 
-                          className="w-2 h-2 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: section.color }}
-                        />
-                        <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
-                        <span className="text-sm font-medium">{section.name}</span>
-                      </NavLink>
-                    </motion.div>
+                      <div
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: section.color }}
+                      />
+                      <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
+                      <span className="text-sm font-medium">{section.name}</span>
+                    </NavLink>
                   );
                 })}
               </div>
