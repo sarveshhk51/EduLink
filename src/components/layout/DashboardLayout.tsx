@@ -64,6 +64,11 @@ interface Profile {
   id_verified?: string;
 }
 
+// Module-level cache so sidebar data persists across page navigations
+let cachedSections: Section[] = [];
+let cachedProfile: Profile | null = null;
+let cachedIsAdmin = false;
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
   activeRoute: string;
@@ -79,21 +84,23 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [showIDCard, setShowIDCard] = useState(false);
   const [showIDCardUpload, setShowIDCardUpload] = useState(false);
   
-  const [sections, setSections] = useState<Section[]>([]);
-  const [userProfile, setUserProfile] = useState<Profile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [sections, setSections] = useState<Section[]>(() => cachedSections);
+  const [userProfile, setUserProfile] = useState<Profile | null>(() => cachedProfile);
+  const [isAdmin, setIsAdmin] = useState(() => cachedIsAdmin);
 
   useEffect(() => {
-    fetchSections();
+    if (cachedSections.length === 0) fetchSections();
 
     if (!user) {
       setUserProfile(null);
       setIsAdmin(false);
+      cachedProfile = null;
+      cachedIsAdmin = false;
       return;
     }
 
-    fetchUserProfile();
-    checkAdminStatus();
+    if (!cachedProfile) fetchUserProfile();
+    if (!cachedIsAdmin) checkAdminStatus();
 
     const profileChannel = supabase
       .channel('layout-profile')
@@ -103,14 +110,18 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
         (payload) => {
           const next = payload.new as any;
           if (next && typeof next.points === 'number') {
-            setUserProfile(prev => prev ? {
-              ...prev,
-              full_name: next.full_name ?? prev.full_name ?? null,
-              email: next.email ?? prev.email ?? user.email ?? '',
-              points: next.points,
-              id_card_url: next.id_card_url ?? prev.id_card_url ?? null,
-              prn_number: next.prn_number ?? prev.prn_number ?? null,
-            } : null);
+            setUserProfile(prev => {
+              const updated = prev ? {
+                ...prev,
+                full_name: next.full_name ?? prev.full_name ?? null,
+                email: next.email ?? prev.email ?? user.email ?? '',
+                points: next.points,
+                id_card_url: next.id_card_url ?? prev.id_card_url ?? null,
+                prn_number: next.prn_number ?? prev.prn_number ?? null,
+              } : null;
+              cachedProfile = updated;
+              return updated;
+            });
           } else {
             fetchUserProfile();
           }
@@ -128,20 +139,23 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .from("sections")
       .select("*")
       .order("name");
-    
-    if (data) setSections(data);
+    if (data) {
+      cachedSections = data;
+      setSections(data);
+    }
   };
 
   const fetchUserProfile = async () => {
     if (!user) return;
-    // Fetch profile with all fields including id_verified (may not be in types yet)
     const { data } = await supabase
       .from("profiles")
       .select("*")
       .eq("id", user.id)
       .maybeSingle() as { data: any };
-    
-    if (data) setUserProfile(data as Profile);
+    if (data) {
+      cachedProfile = data as Profile;
+      setUserProfile(data as Profile);
+    }
   };
 
   const checkAdminStatus = async () => {
@@ -152,7 +166,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .eq("user_id", user.id)
       .eq("role", "admin")
       .maybeSingle();
-    setIsAdmin(!!data);
+    const adminFlag = !!data;
+    cachedIsAdmin = adminFlag;
+    setIsAdmin(adminFlag);
   };
 
   const handlePointsUpdate = () => {
@@ -179,11 +195,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   return (
     <div className="h-screen overflow-hidden bg-transparent flex relative">
       <GradientBackground />
-      {/* Sidebar */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: sidebarOpen ? 0 : -280 }}
-        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-all duration-300 overflow-y-auto`}
+      {/* Sidebar - static, no remount animation */}
+      <aside
+        className={`fixed lg:relative z-40 ${sidebarWidth} h-screen bg-slate-900/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-[width] duration-300 overflow-y-auto ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
       >
         {/* Logo - Static, no navigation */}
         <div className="p-4 border-b border-white/10">
@@ -235,33 +249,26 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
                 <span className="font-medium">Sections</span>
               </div>
               <div className="space-y-1 ml-4">
-                {sections.map((section, index) => {
+                {sections.map((section) => {
                   const IconComponent = getIconComponent(section.icon);
                   const isActive = activeRoute === `/section/${section.id}` && !showIDCard;
-                  
                   return (
-                    <motion.div
+                    <NavLink
                       key={section.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
+                      to={`/section/${section.id}`}
+                      className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-slate-400 hover:text-white hover:bg-white/5"
+                      }`}
                     >
-                      <NavLink
-                        to={`/section/${section.id}`}
-                        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all ${
-                          isActive
-                            ? "bg-white/10 text-white"
-                            : "text-slate-400 hover:text-white hover:bg-white/5"
-                        }`}
-                      >
-                        <div 
-                          className="w-2 h-2 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: section.color }}
-                        />
-                        <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
-                        <span className="text-sm font-medium">{section.name}</span>
-                      </NavLink>
-                    </motion.div>
+                      <div
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: section.color }}
+                      />
+                      <IconComponent className="w-4 h-4 flex-shrink-0" style={{ color: section.color }} />
+                      <span className="text-sm font-medium">{section.name}</span>
+                    </NavLink>
                   );
                 })}
               </div>
@@ -480,7 +487,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Sign Out</span>}
           </button>
         </div>
-      </motion.aside>
+      </aside>
 
       {/* Logout Confirmation Dialog */}
       <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>

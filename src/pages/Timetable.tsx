@@ -38,6 +38,7 @@ const Timetable = () => {
   const [missedSlotIds, setMissedSlotIds] = useState<Set<string>>(new Set());
   const [activeStudySlot, setActiveStudySlot] = useState<string | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
@@ -45,12 +46,15 @@ const Timetable = () => {
     loadAll();
   }, [user]);
 
-  // Timer tick
+  // Timer tick (pauses when isPaused)
   useEffect(() => {
-    if (!activeStudySlot) return;
+    if (!activeStudySlot || isPaused) return;
     const interval = setInterval(() => setTimerSeconds(s => s + 1), 1000);
     return () => clearInterval(interval);
-  }, [activeStudySlot]);
+  }, [activeStudySlot, isPaused]);
+
+
+
 
   const loadAll = async () => {
     if (!user) return;
@@ -232,6 +236,26 @@ const Timetable = () => {
   const handleStartStudy = (slot: TimetableSlot, slotDbId: string) => {
     setActiveStudySlot(slotDbId);
     setTimerSeconds(0);
+    setIsPaused(false);
+  };
+
+  const handleSwapSlots = async (dbIdA: string, dbIdB: string) => {
+    if (!user || dbIdA === dbIdB) return;
+    const slotA = timetableSlots.find(s => slotDbIdMap.get(`${s.day}-${s.startTime}`) === dbIdA);
+    const slotB = timetableSlots.find(s => slotDbIdMap.get(`${s.day}-${s.startTime}`) === dbIdB);
+    if (!slotA || !slotB) return;
+    // Swap subjects between two slots
+    await Promise.all([
+      supabase.from("timetable_slots").update({ subject_id: slotB.subjectId, subject_name: slotB.subjectName } as any).eq("id", dbIdA),
+      supabase.from("timetable_slots").update({ subject_id: slotA.subjectId, subject_name: slotA.subjectName } as any).eq("id", dbIdB),
+    ]);
+    setTimetableSlots(prev => prev.map(s => {
+      const k = slotDbIdMap.get(`${s.day}-${s.startTime}`);
+      if (k === dbIdA) return { ...s, subjectId: slotB.subjectId, subjectName: slotB.subjectName, color: slotB.color };
+      if (k === dbIdB) return { ...s, subjectId: slotA.subjectId, subjectName: slotA.subjectName, color: slotA.color };
+      return s;
+    }));
+    toast({ title: "Slots swapped" });
   };
 
   const handleMarkComplete = async (slotDbId: string) => {
@@ -366,6 +390,10 @@ const Timetable = () => {
                   timerSeconds={timerSeconds}
                   subjects={subjects.map(s => ({ id: s.id, name: s.name, color: s.color_tag }))}
                   onEditSlot={handleEditSlot}
+                  onSwapSlots={handleSwapSlots}
+                  isPaused={isPaused}
+                  onPause={() => setIsPaused(true)}
+                  onResume={() => setIsPaused(false)}
                 />
               </motion.div>
             )}

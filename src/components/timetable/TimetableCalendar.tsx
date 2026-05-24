@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximize2, Pause } from "lucide-react";
+import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximize2, Pause, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { to12Hour } from "@/lib/timeFormat";
 import type { TimetableSlot } from "@/lib/geneticAlgorithm";
@@ -18,6 +18,10 @@ interface TimetableCalendarProps {
   timerSeconds: number;
   subjects?: CalSubject[];
   onEditSlot?: (slotDbId: string, newSubjectId: string) => void;
+  onSwapSlots?: (dbIdA: string, dbIdB: string) => void;
+  isPaused?: boolean;
+  onPause?: () => void;
+  onResume?: () => void;
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -49,11 +53,17 @@ export const TimetableCalendar = ({
   timerSeconds,
   subjects = [],
   onEditSlot,
+  onSwapSlots,
+  isPaused = false,
+  onPause,
+  onResume,
 }: TimetableCalendarProps) => {
   const [viewMode, setViewMode] = useState<"week" | "day">("week");
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
   const [fullscreenSlot, setFullscreenSlot] = useState<{ slot: TimetableSlot; dbId: string } | null>(null);
+  const [draggingDbId, setDraggingDbId] = useState<string | null>(null);
+  const [dragOverDbId, setDragOverDbId] = useState<string | null>(null);
 
   const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
 
@@ -171,45 +181,81 @@ export const TimetableCalendar = ({
     const isActive = activeStudySlot === dbId;
     const isBreak = slot.type === "break";
 
+    const isDragging = draggingDbId === dbId;
+    const isDragOver = dragOverDbId === dbId && draggingDbId && draggingDbId !== dbId;
+    const canDrag = !isBreak && !isCompleted && !!onSwapSlots;
+
     return (
       <motion.div
         key={`${key}-${idx}`}
+        layout
         initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: idx * 0.04 }}
-        whileHover={{ scale: 1.01 }}
-        className={`relative rounded-xl p-4 border overflow-hidden ${
-          isActive ? "border-white/40 bg-white/5 shadow-lg shadow-white/10"
+        animate={{ opacity: isDragging ? 0.4 : 1, x: 0, scale: isDragOver ? 1.02 : 1 }}
+        transition={{ delay: idx * 0.02 }}
+        draggable={canDrag}
+        onDragStart={(e) => {
+          if (!canDrag) return;
+          setDraggingDbId(dbId);
+          (e as any).dataTransfer.effectAllowed = "move";
+          (e as any).dataTransfer.setData("text/plain", dbId);
+        }}
+        onDragEnd={() => { setDraggingDbId(null); setDragOverDbId(null); }}
+        onDragOver={(e) => {
+          if (!canDrag || !draggingDbId || draggingDbId === dbId) return;
+          e.preventDefault();
+          (e as any).dataTransfer.dropEffect = "move";
+          setDragOverDbId(dbId);
+        }}
+        onDragLeave={() => { if (dragOverDbId === dbId) setDragOverDbId(null); }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const src = (e as any).dataTransfer.getData("text/plain");
+          if (src && src !== dbId && onSwapSlots) onSwapSlots(src, dbId);
+          setDraggingDbId(null);
+          setDragOverDbId(null);
+        }}
+        whileHover={canDrag ? { scale: 1.01 } : undefined}
+        className={`relative rounded-xl p-4 border overflow-hidden transition-all ${
+          isDragOver ? "border-violet-400 bg-violet-500/15 ring-2 ring-violet-400/50 shadow-xl shadow-violet-500/20"
+          : isActive ? "border-white/40 bg-white/5 shadow-lg shadow-white/10"
           : isMissed ? "border-red-500/40 bg-red-500/10"
           : isCompleted ? "border-green-500/30 bg-green-500/5"
           : isBreak ? "border-slate-600/30 bg-slate-800/30"
           : "border-white/10 bg-slate-900/40 hover:border-white/20"
-        }`}
+        } ${canDrag ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={!isBreak ? { borderLeftWidth: 4, borderLeftColor: slot.color } : undefined}
       >
+        {isDragOver && (
+          <div className="absolute inset-x-0 -top-1 h-0.5 bg-gradient-to-r from-transparent via-violet-400 to-transparent" />
+        )}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              {editingSlotId === dbId && onEditSlot && subjects.length > 0 ? (
-                <select
-                  autoFocus
-                  defaultValue={slot.subjectId || ""}
-                  onBlur={() => setEditingSlotId(null)}
-                  onChange={(e) => { onEditSlot(dbId, e.target.value); setEditingSlotId(null); }}
-                  className="bg-slate-800 text-white text-sm rounded px-2 py-1 outline-none border border-violet-500/50"
-                >
-                  {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-              ) : (
-                <p className={`text-base font-semibold ${isBreak ? "text-slate-400" : "text-white"}`}>
-                  {slot.subjectName}
-                </p>
-              )}
-              {slot.type === "revision" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-medium">Revision</span>}
-              {isMissed && !isCompleted && <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-medium flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Missed</span>}
-              {isCompleted && <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 font-medium">Completed</span>}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {canDrag && (
+              <GripVertical className="w-4 h-4 text-slate-600 flex-shrink-0 hover:text-violet-300 transition-colors" />
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                {editingSlotId === dbId && onEditSlot && subjects.length > 0 ? (
+                  <select
+                    autoFocus
+                    defaultValue={slot.subjectId || ""}
+                    onBlur={() => setEditingSlotId(null)}
+                    onChange={(e) => { onEditSlot(dbId, e.target.value); setEditingSlotId(null); }}
+                    className="bg-slate-800 text-white text-sm rounded px-2 py-1 outline-none border border-violet-500/50"
+                  >
+                    {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                ) : (
+                  <p className={`text-base font-semibold ${isBreak ? "text-slate-400" : "text-white"}`}>
+                    {slot.subjectName}
+                  </p>
+                )}
+                {slot.type === "revision" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-medium">Revision</span>}
+                {isMissed && !isCompleted && <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-medium flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Missed</span>}
+                {isCompleted && <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 font-medium">Completed</span>}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">{to12Hour(slot.startTime)} – {to12Hour(slot.endTime)} · {slotDurationMin(slot)} min</p>
             </div>
-            <p className="text-xs text-slate-500 mt-1">{to12Hour(slot.startTime)} – {to12Hour(slot.endTime)} · {slotDurationMin(slot)} min</p>
           </div>
           <div className="flex items-center gap-2">
             {!isBreak && onEditSlot && !isActive && (
@@ -357,45 +403,77 @@ export const TimetableCalendar = ({
                     <p className="text-sm text-slate-400">{to12Hour(slot.startTime)} – {to12Hour(slot.endTime)} · {slotDurationMin(slot)} min session</p>
                   </div>
 
-                  {/* Big circular timer */}
+                  {/* Big circular timer — elapsed vs total */}
                   <div className="relative mx-auto w-64 h-64 sm:w-72 sm:h-72">
                     <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
+                      {/* Track */}
                       <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+                      {/* Subtle tick marks every 10% */}
+                      {Array.from({ length: 60 }).map((_, i) => {
+                        const angle = (i / 60) * 2 * Math.PI;
+                        const inner = 40, outer = 43;
+                        const x1 = 50 + inner * Math.cos(angle);
+                        const y1 = 50 + inner * Math.sin(angle);
+                        const x2 = 50 + outer * Math.cos(angle);
+                        const y2 = 50 + outer * Math.sin(angle);
+                        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.05)" strokeWidth={i % 5 === 0 ? 0.6 : 0.3} />;
+                      })}
+                      {/* Progress arc */}
                       <motion.circle
                         cx="50" cy="50" r="44" fill="none"
                         stroke={color} strokeWidth="6" strokeLinecap="round"
                         strokeDasharray={`${2 * Math.PI * 44}`}
                         animate={{ strokeDashoffset: 2 * Math.PI * 44 * (1 - progress / 100) }}
                         transition={{ duration: 0.5 }}
-                        style={{ filter: `drop-shadow(0 0 12px ${color})` }}
+                        style={{ filter: `drop-shadow(0 0 14px ${color})` }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-5xl sm:text-6xl font-bold text-white font-mono tabular-nums tracking-tight">
-                        {formatHMS(isReady ? timerSeconds : remaining)}
+                      <span className="text-[10px] text-slate-500 uppercase tracking-widest mb-1">
+                        {isPaused ? "Paused" : isReady ? "Done" : "Elapsed"}
                       </span>
-                      <span className="text-xs text-slate-400 mt-2 uppercase tracking-widest">
-                        {isReady ? "Elapsed" : "Remaining"}
+                      <span className="text-5xl sm:text-6xl font-bold text-white font-mono tabular-nums tracking-tight">
+                        {formatHMS(timerSeconds)}
+                      </span>
+                      <span className="text-xs text-slate-500 mt-2 font-mono">
+                        of {formatHMS(durationSec)} total
                       </span>
                       <span className="text-xs font-bold mt-1" style={{ color }}>
-                        {Math.round(progress)}% complete
+                        {Math.round(progress)}% · {formatHMS(remaining)} left
                       </span>
                     </div>
                   </div>
 
+                  {/* Pause / Resume controls */}
+                  {!isReady && (onPause || onResume) && (
+                    <div className="flex items-center justify-center gap-3">
+                      {isPaused ? (
+                        <Button
+                          onClick={() => onResume && onResume()}
+                          size="lg"
+                          className="bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white border-0 shadow-lg shadow-violet-500/30"
+                        >
+                          <Play className="w-4 h-4 mr-2" /> Resume
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => onPause && onPause()}
+                          size="lg"
+                          variant="outline"
+                          className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+                        >
+                          <Pause className="w-4 h-4 mr-2" /> Pause
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
                   {/* Action area */}
                   <div className="space-y-3">
                     {!isReady ? (
-                      <>
-                        <p className="text-sm text-slate-400">Stay focused. You can mark this session complete once the timer ends.</p>
-                        <Button
-                          disabled
-                          className="w-full max-w-xs mx-auto bg-slate-800 text-slate-500 cursor-not-allowed border border-white/5"
-                          size="lg"
-                        >
-                          <Pause className="w-4 h-4 mr-2" /> Locked until timer ends
-                        </Button>
-                      </>
+                      <p className="text-sm text-slate-400">
+                        {isPaused ? "Timer paused — resume when you're ready." : "Stay focused. Mark this session complete once the timer ends."}
+                      </p>
                     ) : (
                       <motion.div
                         initial={{ scale: 0.9, opacity: 0 }}
