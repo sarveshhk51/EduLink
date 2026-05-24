@@ -390,6 +390,10 @@ const Timetable = () => {
                   timerSeconds={timerSeconds}
                   subjects={subjects.map(s => ({ id: s.id, name: s.name, color: s.color_tag }))}
                   onEditSlot={handleEditSlot}
+                  onSwapSlots={handleSwapSlots}
+                  isPaused={isPaused}
+                  onPause={() => setIsPaused(true)}
+                  onResume={() => setIsPaused(false)}
                 />
               </motion.div>
             )}
