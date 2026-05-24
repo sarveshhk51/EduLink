@@ -403,45 +403,77 @@ export const TimetableCalendar = ({
                     <p className="text-sm text-slate-400">{to12Hour(slot.startTime)} – {to12Hour(slot.endTime)} · {slotDurationMin(slot)} min session</p>
                   </div>
 
-                  {/* Big circular timer */}
+                  {/* Big circular timer — elapsed vs total */}
                   <div className="relative mx-auto w-64 h-64 sm:w-72 sm:h-72">
                     <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
+                      {/* Track */}
                       <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+                      {/* Subtle tick marks every 10% */}
+                      {Array.from({ length: 60 }).map((_, i) => {
+                        const angle = (i / 60) * 2 * Math.PI;
+                        const inner = 40, outer = 43;
+                        const x1 = 50 + inner * Math.cos(angle);
+                        const y1 = 50 + inner * Math.sin(angle);
+                        const x2 = 50 + outer * Math.cos(angle);
+                        const y2 = 50 + outer * Math.sin(angle);
+                        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.05)" strokeWidth={i % 5 === 0 ? 0.6 : 0.3} />;
+                      })}
+                      {/* Progress arc */}
                       <motion.circle
                         cx="50" cy="50" r="44" fill="none"
                         stroke={color} strokeWidth="6" strokeLinecap="round"
                         strokeDasharray={`${2 * Math.PI * 44}`}
                         animate={{ strokeDashoffset: 2 * Math.PI * 44 * (1 - progress / 100) }}
                         transition={{ duration: 0.5 }}
-                        style={{ filter: `drop-shadow(0 0 12px ${color})` }}
+                        style={{ filter: `drop-shadow(0 0 14px ${color})` }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-5xl sm:text-6xl font-bold text-white font-mono tabular-nums tracking-tight">
-                        {formatHMS(isReady ? timerSeconds : remaining)}
+                      <span className="text-[10px] text-slate-500 uppercase tracking-widest mb-1">
+                        {isPaused ? "Paused" : isReady ? "Done" : "Elapsed"}
                       </span>
-                      <span className="text-xs text-slate-400 mt-2 uppercase tracking-widest">
-                        {isReady ? "Elapsed" : "Remaining"}
+                      <span className="text-5xl sm:text-6xl font-bold text-white font-mono tabular-nums tracking-tight">
+                        {formatHMS(timerSeconds)}
+                      </span>
+                      <span className="text-xs text-slate-500 mt-2 font-mono">
+                        of {formatHMS(durationSec)} total
                       </span>
                       <span className="text-xs font-bold mt-1" style={{ color }}>
-                        {Math.round(progress)}% complete
+                        {Math.round(progress)}% · {formatHMS(remaining)} left
                       </span>
                     </div>
                   </div>
 
+                  {/* Pause / Resume controls */}
+                  {!isReady && (onPause || onResume) && (
+                    <div className="flex items-center justify-center gap-3">
+                      {isPaused ? (
+                        <Button
+                          onClick={() => onResume && onResume()}
+                          size="lg"
+                          className="bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white border-0 shadow-lg shadow-violet-500/30"
+                        >
+                          <Play className="w-4 h-4 mr-2" /> Resume
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => onPause && onPause()}
+                          size="lg"
+                          variant="outline"
+                          className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+                        >
+                          <Pause className="w-4 h-4 mr-2" /> Pause
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
                   {/* Action area */}
                   <div className="space-y-3">
                     {!isReady ? (
-                      <>
-                        <p className="text-sm text-slate-400">Stay focused. You can mark this session complete once the timer ends.</p>
-                        <Button
-                          disabled
-                          className="w-full max-w-xs mx-auto bg-slate-800 text-slate-500 cursor-not-allowed border border-white/5"
-                          size="lg"
-                        >
-                          <Pause className="w-4 h-4 mr-2" /> Locked until timer ends
-                        </Button>
-                      </>
+                      <p className="text-sm text-slate-400">
+                        {isPaused ? "Timer paused — resume when you're ready." : "Stay focused. Mark this session complete once the timer ends."}
+                      </p>
                     ) : (
                       <motion.div
                         initial={{ scale: 0.9, opacity: 0 }}
