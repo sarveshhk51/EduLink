@@ -53,12 +53,8 @@ const Timetable = () => {
     return () => clearInterval(interval);
   }, [activeStudySlot, isPaused]);
 
-  // Timer tick
-  useEffect(() => {
-    if (!activeStudySlot) return;
-    const interval = setInterval(() => setTimerSeconds(s => s + 1), 1000);
-    return () => clearInterval(interval);
-  }, [activeStudySlot]);
+
+
 
   const loadAll = async () => {
     if (!user) return;
