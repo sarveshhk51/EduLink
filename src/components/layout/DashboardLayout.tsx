@@ -494,7 +494,7 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
             {!sidebarCollapsed && <span className="font-medium">Sign Out</span>}
           </button>
         </div>
-      </motion.aside>
+      </aside>
 
       {/* Logout Confirmation Dialog */}
       <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
