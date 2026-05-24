@@ -18,6 +18,10 @@ interface TimetableCalendarProps {
   timerSeconds: number;
   subjects?: CalSubject[];
   onEditSlot?: (slotDbId: string, newSubjectId: string) => void;
+  onSwapSlots?: (dbIdA: string, dbIdB: string) => void;
+  isPaused?: boolean;
+  onPause?: () => void;
+  onResume?: () => void;
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
