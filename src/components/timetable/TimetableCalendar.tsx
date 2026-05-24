@@ -53,11 +53,17 @@ export const TimetableCalendar = ({
   timerSeconds,
   subjects = [],
   onEditSlot,
+  onSwapSlots,
+  isPaused = false,
+  onPause,
+  onResume,
 }: TimetableCalendarProps) => {
   const [viewMode, setViewMode] = useState<"week" | "day">("week");
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
   const [fullscreenSlot, setFullscreenSlot] = useState<{ slot: TimetableSlot; dbId: string } | null>(null);
+  const [draggingDbId, setDraggingDbId] = useState<string | null>(null);
+  const [dragOverDbId, setDragOverDbId] = useState<string | null>(null);
 
   const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
 
