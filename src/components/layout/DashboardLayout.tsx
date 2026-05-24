@@ -64,6 +64,11 @@ interface Profile {
   id_verified?: string;
 }
 
+// Module-level cache so sidebar data persists across page navigations
+let cachedSections: Section[] = [];
+let cachedProfile: Profile | null = null;
+let cachedIsAdmin = false;
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
   activeRoute: string;
