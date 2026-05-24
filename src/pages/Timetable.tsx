@@ -38,12 +38,20 @@ const Timetable = () => {
   const [missedSlotIds, setMissedSlotIds] = useState<Set<string>>(new Set());
   const [activeStudySlot, setActiveStudySlot] = useState<string | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
     if (!user) { navigate("/login"); return; }
     loadAll();
   }, [user]);
+
+  // Timer tick (pauses when isPaused)
+  useEffect(() => {
+    if (!activeStudySlot || isPaused) return;
+    const interval = setInterval(() => setTimerSeconds(s => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, [activeStudySlot, isPaused]);
 
   // Timer tick
   useEffect(() => {
