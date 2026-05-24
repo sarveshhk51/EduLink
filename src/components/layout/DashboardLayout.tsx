@@ -79,21 +79,23 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
   const [showIDCard, setShowIDCard] = useState(false);
   const [showIDCardUpload, setShowIDCardUpload] = useState(false);
   
-  const [sections, setSections] = useState<Section[]>([]);
-  const [userProfile, setUserProfile] = useState<Profile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [sections, setSections] = useState<Section[]>(() => cachedSections);
+  const [userProfile, setUserProfile] = useState<Profile | null>(() => cachedProfile);
+  const [isAdmin, setIsAdmin] = useState(() => cachedIsAdmin);
 
   useEffect(() => {
-    fetchSections();
+    if (cachedSections.length === 0) fetchSections();
 
     if (!user) {
       setUserProfile(null);
       setIsAdmin(false);
+      cachedProfile = null;
+      cachedIsAdmin = false;
       return;
     }
 
-    fetchUserProfile();
-    checkAdminStatus();
+    if (!cachedProfile) fetchUserProfile();
+    if (!cachedIsAdmin) checkAdminStatus();
 
     const profileChannel = supabase
       .channel('layout-profile')
@@ -103,14 +105,18 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
         (payload) => {
           const next = payload.new as any;
           if (next && typeof next.points === 'number') {
-            setUserProfile(prev => prev ? {
-              ...prev,
-              full_name: next.full_name ?? prev.full_name ?? null,
-              email: next.email ?? prev.email ?? user.email ?? '',
-              points: next.points,
-              id_card_url: next.id_card_url ?? prev.id_card_url ?? null,
-              prn_number: next.prn_number ?? prev.prn_number ?? null,
-            } : null);
+            setUserProfile(prev => {
+              const updated = prev ? {
+                ...prev,
+                full_name: next.full_name ?? prev.full_name ?? null,
+                email: next.email ?? prev.email ?? user.email ?? '',
+                points: next.points,
+                id_card_url: next.id_card_url ?? prev.id_card_url ?? null,
+                prn_number: next.prn_number ?? prev.prn_number ?? null,
+              } : null;
+              cachedProfile = updated;
+              return updated;
+            });
           } else {
             fetchUserProfile();
           }
@@ -128,20 +134,23 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .from("sections")
       .select("*")
       .order("name");
-    
-    if (data) setSections(data);
+    if (data) {
+      cachedSections = data;
+      setSections(data);
+    }
   };
 
   const fetchUserProfile = async () => {
     if (!user) return;
-    // Fetch profile with all fields including id_verified (may not be in types yet)
     const { data } = await supabase
       .from("profiles")
       .select("*")
       .eq("id", user.id)
       .maybeSingle() as { data: any };
-    
-    if (data) setUserProfile(data as Profile);
+    if (data) {
+      cachedProfile = data as Profile;
+      setUserProfile(data as Profile);
+    }
   };
 
   const checkAdminStatus = async () => {
@@ -152,7 +161,9 @@ const DashboardLayout = ({ children, activeRoute }: DashboardLayoutProps) => {
       .eq("user_id", user.id)
       .eq("role", "admin")
       .maybeSingle();
-    setIsAdmin(!!data);
+    const adminFlag = !!data;
+    cachedIsAdmin = adminFlag;
+    setIsAdmin(adminFlag);
   };
 
   const handlePointsUpdate = () => {
