@@ -63,10 +63,9 @@ const Leaderboard = () => {
       return;
     }
 
-    // Get profiles with id_verified status
+    // Get profiles with id_verified status (safe public fields only)
     const { data: profiles } = await supabase
-      .from("profiles")
-      .select("*") as { data: any[] | null };
+      .rpc("get_public_profiles") as { data: any[] | null };
 
     // Aggregate by user
     const userStats: Record<string, { answer_count: number; verified_count: number }> = {};
