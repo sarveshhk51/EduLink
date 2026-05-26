@@ -293,7 +293,6 @@ const Timetable = () => {
       subject_id: subj.id,
       subject_name: subj.name,
     } as any).eq("id", slotDbId);
-    // Update local state
     setTimetableSlots(prev => prev.map(s => {
       const k = `${s.day}-${s.startTime}`;
       if (slotDbIdMap.get(k) === slotDbId) {
@@ -302,6 +301,42 @@ const Timetable = () => {
       return s;
     }));
     toast({ title: "Slot updated" });
+  };
+
+  const handleAddActivity = async (day: number, startTime: string, endTime: string, subjectId: string) => {
+    if (!user || !activeTimetableId) return;
+    const subj = subjects.find(s => s.id === subjectId);
+    if (!subj) return;
+    const { data: inserted, error } = await supabase.from("timetable_slots").insert({
+      user_id: user.id,
+      timetable_id: activeTimetableId,
+      day_of_week: day,
+      start_time: startTime,
+      end_time: endTime,
+      subject_id: subj.id,
+      subject_name: subj.name,
+      slot_type: "study",
+    } as any).select().single();
+    if (error || !inserted) {
+      toast({ title: "Failed to add activity", variant: "destructive" });
+      return;
+    }
+    const newSlot: TimetableSlot = {
+      day,
+      startTime,
+      endTime,
+      subjectId: subj.id,
+      subjectName: subj.name,
+      color: subj.color_tag,
+      type: "study",
+    };
+    setTimetableSlots(prev => [...prev, newSlot]);
+    setSlotDbIdMap(prev => {
+      const next = new Map(prev);
+      next.set(`${day}-${startTime}`, (inserted as any).id);
+      return next;
+    });
+    toast({ title: `Added ${subj.name}` });
   };
 
   const totalStudySlots = timetableSlots.filter(s => s.type !== "break").length;
@@ -391,6 +426,7 @@ const Timetable = () => {
                   subjects={subjects.map(s => ({ id: s.id, name: s.name, color: s.color_tag }))}
                   onEditSlot={handleEditSlot}
                   onSwapSlots={handleSwapSlots}
+                  onAddActivity={handleAddActivity}
                   isPaused={isPaused}
                   onPause={() => setIsPaused(true)}
                   onResume={() => setIsPaused(false)}
