@@ -19,6 +19,7 @@ interface TimetableCalendarProps {
   subjects?: CalSubject[];
   onEditSlot?: (slotDbId: string, newSubjectId: string) => void;
   onSwapSlots?: (dbIdA: string, dbIdB: string) => void;
+  onAddActivity?: (day: number, startTime: string, endTime: string, subjectId: string) => void;
   isPaused?: boolean;
   onPause?: () => void;
   onResume?: () => void;
