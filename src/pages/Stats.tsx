@@ -167,49 +167,101 @@ const Stats = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                whileHover={{ scale: 1.01, transition: { duration: 0.2 } }}
-                className="relative bg-slate-900/60 backdrop-blur-sm rounded-2xl p-6 border border-white/10 group overflow-hidden"
+                className="relative bg-gradient-to-br from-slate-900/80 to-slate-900/40 backdrop-blur-sm rounded-2xl p-6 border border-white/10 overflow-hidden"
               >
-                <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-xl bg-gradient-to-r from-indigo-500 to-purple-500" />
+                <div className="absolute -top-24 -right-24 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+
                 <div className="relative">
-                  <div className="flex items-center gap-3 mb-5">
-                    <BookOpen className="w-5 h-5 text-indigo-400" />
-                    <h3 className="text-lg font-semibold text-white">Topic Performance</h3>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-400/20 flex items-center justify-center">
+                        <BookOpen className="w-4 h-4 text-indigo-300" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-white leading-none">Topic Performance</h3>
+                        <p className="text-[11px] text-slate-500 mt-1">Confidence per subject area</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 text-slate-400 border border-white/5">
+                      {topicStats.length} topics
+                    </span>
                   </div>
-                  <div className="space-y-4">
-                    {topicStats.map((topic, idx) => (
-                      <motion.div
-                        key={topic.section_id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: idx * 0.1 }}
-                        className="flex items-center gap-4"
-                      >
-                        <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: topic.sections?.color || "#6366f1" }} />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-medium text-white truncate">{topic.sections?.name || "Unknown"}</span>
-                            <div className="flex items-center gap-2">
-                              {topic.is_weak_topic && (
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <AlertTriangle className="w-4 h-4 text-orange-400" />
-                                  </TooltipTrigger>
-                                  <TooltipContent className="bg-slate-800 border-slate-700 text-white">Weak topic — needs more practice</TooltipContent>
-                                </Tooltip>
-                              )}
-                              <span className="text-xs text-slate-400">{Number(topic.confidence_score).toFixed(0)}%</span>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {topicStats.map((topic, idx) => {
+                      const score = Number(topic.confidence_score);
+                      const color = topic.sections?.color || "#6366f1";
+                      const trend = score >= 70 ? "Strong" : score >= 40 ? "Improving" : "Needs work";
+                      const trendColor = score >= 70 ? "text-emerald-400" : score >= 40 ? "text-amber-400" : "text-red-400";
+                      return (
+                        <motion.div
+                          key={topic.section_id}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                          whileHover={{ scale: 1.02, y: -2 }}
+                          className="group relative rounded-xl p-4 border border-white/5 bg-slate-950/40 hover:border-white/15 transition-all overflow-hidden"
+                          style={{ borderLeftWidth: 3, borderLeftColor: color }}
+                        >
+                          <div
+                            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                            style={{ background: `radial-gradient(circle at 0% 50%, ${color}18, transparent 60%)` }}
+                          />
+                          <div className="relative">
+                            <div className="flex items-start justify-between gap-3 mb-3">
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-white truncate">
+                                  {topic.sections?.name || "Unknown"}
+                                </p>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className={`text-[10px] font-medium ${trendColor}`}>{trend}</span>
+                                  {topic.is_weak_topic && (
+                                    <Tooltip>
+                                      <TooltipTrigger>
+                                        <AlertTriangle className="w-3 h-3 text-orange-400" />
+                                      </TooltipTrigger>
+                                      <TooltipContent className="bg-slate-800 border-slate-700 text-white">
+                                        Weak topic — needs more practice
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex items-baseline gap-0.5 flex-shrink-0">
+                                <span className="text-2xl font-bold text-white tabular-nums">{score.toFixed(0)}</span>
+                                <span className="text-xs text-slate-500">%</span>
+                              </div>
+                            </div>
+
+                            <div className="relative h-1.5 rounded-full bg-slate-800/80 overflow-hidden mb-3">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${Math.min(100, score)}%` }}
+                                transition={{ duration: 0.8, delay: 0.2 + idx * 0.05, ease: "easeOut" }}
+                                className="absolute inset-y-0 left-0 rounded-full"
+                                style={{ background: `linear-gradient(90deg, ${color}, ${color}cc)` }}
+                              />
+                            </div>
+
+                            <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                              <span className="flex items-center gap-1">
+                                <span className="w-1 h-1 rounded-full bg-blue-400" />
+                                {topic.doubts_count} doubts
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <span className="w-1 h-1 rounded-full bg-emerald-400" />
+                                {topic.answers_count} answers
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <span className="w-1 h-1 rounded-full bg-violet-400" />
+                                {topic.verified_count} verified
+                              </span>
                             </div>
                           </div>
-                          <Progress value={Number(topic.confidence_score)} className="h-2 bg-slate-800" />
-                          <div className="flex gap-4 mt-1 text-xs text-slate-500">
-                            <span>{topic.doubts_count} doubts</span>
-                            <span>{topic.answers_count} answers</span>
-                            <span>{topic.verified_count} verified</span>
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
               </motion.div>
