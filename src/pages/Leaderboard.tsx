@@ -87,7 +87,7 @@ const Leaderboard = () => {
         return {
           user_id,
           full_name: profile?.full_name || null,
-          email: profile?.email || 'Unknown',
+          email: 'Unknown',
           answer_count: stats.answer_count,
           verified_count: stats.verified_count,
           rank: 0,
