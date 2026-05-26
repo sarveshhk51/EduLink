@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Brain, RefreshCw, Sparkles, BookOpen, AlertTriangle, TrendingUp } from "lucide-react";
+import { Brain, RefreshCw, BookOpen, AlertTriangle, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { StreakCard } from "@/components/stats/StreakCard";
 import { MetricsCards } from "@/components/stats/MetricsCards";
-import { ActivityHeatmap } from "@/components/stats/ActivityHeatmap";
 import { AIInsightsPanel } from "@/components/stats/AIInsightsPanel";
 import { ConsistencyDonut } from "@/components/stats/ConsistencyDonut";
 import { ProductivityChart } from "@/components/stats/ProductivityChart";
 import { WeeklyStudyChart } from "@/components/stats/WeeklyStudyChart";
-import { SessionsTimetable } from "@/components/stats/SessionsTimetable";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
