@@ -304,33 +304,6 @@ const Subjects = () => {
                       <h3 className="text-white font-semibold">{subject.name}</h3>
                     </div>
                     <div className="flex items-center gap-2">
-                      {isActive ? (
-                        <>
-                          <motion.span
-                            animate={{ opacity: [1, 0.5, 1] }}
-                            transition={{ repeat: Infinity, duration: 1 }}
-                            className="text-green-400 font-mono font-bold text-lg"
-                          >
-                            {formatTime(timerSeconds)}
-                          </motion.span>
-                          <Button
-                            size="sm"
-                            onClick={stopTimer}
-                            className="bg-red-500/20 text-red-400 hover:bg-red-500/30 border-0"
-                          >
-                            <Square className="w-4 h-4" />
-                          </Button>
-                        </>
-                      ) : (
-                        <Button
-                          size="sm"
-                          onClick={() => startTimer(subject.id)}
-                          disabled={!!activeTimer}
-                          className="bg-green-500/20 text-green-400 hover:bg-green-500/30 border-0"
-                        >
-                          <Play className="w-4 h-4 mr-1" /> Study
-                        </Button>
-                      )}
                       <Button
                         size="sm"
                         variant="ghost"
