@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximize2, Pause, GripVertical } from "lucide-react";
+import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximize2, Pause, GripVertical, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { to12Hour } from "@/lib/timeFormat";
 import type { TimetableSlot } from "@/lib/geneticAlgorithm";
