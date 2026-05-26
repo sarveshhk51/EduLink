@@ -395,7 +395,7 @@ export const TimetableCalendar = ({
                     </div>
                     {DAYS.map((_, dayIdx) => {
                       const slot = slots.find(s => s.day === dayIdx && s.startTime === start && s.endTime === end);
-                      return <div key={dayIdx}>{renderGridCell(slot, dayIdx, `${start}-${end}`)}</div>;
+                      return <div key={dayIdx}>{renderGridCell(slot, dayIdx, `${start}-${end}`, start, end)}</div>;
                     })}
                   </div>
                 ))}
