@@ -57,11 +57,10 @@ const VendorScan = () => {
     }
 
     // Fetch user profile
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name, email')
-      .eq('id', data.user_id)
+    const { data: profileRow } = await supabase
+      .rpc('get_public_profile', { p_user_id: data.user_id })
       .maybeSingle();
+    const profile = profileRow ? { full_name: (profileRow as any).full_name, email: '' } : null;
 
     setRedemption({
       ...data,
