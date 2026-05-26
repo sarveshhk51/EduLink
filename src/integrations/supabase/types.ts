@@ -727,6 +727,33 @@ export type Database = {
       }
     }
     Views: {
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string | null
+          id_verified: string | null
+          points: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: string | null
+          points?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: string | null
+          points?: number | null
+        }
+        Relationships: []
+      }
       user_roles_with_names: {
         Row: {
           created_at: string | null
@@ -747,6 +774,26 @@ export type Database = {
           target_user_id: string
         }
         Returns: undefined
+      }
+      get_public_profile: {
+        Args: { p_user_id: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+          id_verified: string
+          points: number
+        }[]
+      }
+      get_public_profiles: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+          id_verified: string
+          points: number
+        }[]
       }
       has_role: {
         Args: {
