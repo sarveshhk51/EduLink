@@ -160,13 +160,8 @@ const Stats = () => {
               />
             </div>
 
-            {/* Row 4: Heatmap */}
-            <ActivityHeatmap />
 
-            {/* Row 5: Sessions Timetable */}
-            <SessionsTimetable />
 
-            {/* Row 6: Topic Performance */}
             {topicStats.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
