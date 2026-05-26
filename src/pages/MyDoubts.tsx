@@ -78,14 +78,13 @@ const MyDoubts = () => {
     if (profilesCache[userId]) return profilesCache[userId];
     
     const { data } = await supabase
-      .from("profiles")
-      .select("full_name, email")
-      .eq("id", userId)
+      .rpc("get_public_profile", { p_user_id: userId })
       .maybeSingle();
-    
+
     if (data) {
-      setProfilesCache(prev => ({ ...prev, [userId]: data }));
-      return data;
+      const profile = { full_name: (data as any).full_name, email: "" };
+      setProfilesCache(prev => ({ ...prev, [userId]: profile }));
+      return profile;
     }
     return null;
   }, [profilesCache]);
