@@ -92,12 +92,37 @@ export const TimetableCalendar = ({
     }
   };
 
-  const renderGridCell = (slot: TimetableSlot | undefined, dayIdx: number, rowKey: string) => {
+  const renderGridCell = (slot: TimetableSlot | undefined, dayIdx: number, rowKey: string, start: string, end: string) => {
     if (!slot) {
+      const isAdding = addingCell?.day === dayIdx && addingCell.start === start;
+      if (isAdding && onAddActivity && subjects.length > 0) {
+        return (
+          <select
+            autoFocus
+            defaultValue=""
+            onBlur={() => setAddingCell(null)}
+            onChange={(e) => {
+              if (e.target.value) {
+                onAddActivity(dayIdx, start, end, e.target.value);
+              }
+              setAddingCell(null);
+            }}
+            className="h-[68px] w-full rounded-lg bg-slate-800 text-white text-xs px-2 outline-none border border-violet-500/60"
+          >
+            <option value="" disabled>Pick subject</option>
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        );
+      }
       return (
-        <div className="h-[68px] rounded-lg border border-dashed border-white/5 bg-white/[0.015] flex items-center justify-center">
-          <span className="text-[10px] text-slate-600">add activity</span>
-        </div>
+        <button
+          onClick={() => onAddActivity && subjects.length > 0 && setAddingCell({ day: dayIdx, start, end })}
+          className="group h-[68px] w-full rounded-lg border border-dashed border-white/10 bg-white/[0.015] hover:border-violet-400/50 hover:bg-violet-500/5 flex items-center justify-center transition-all"
+        >
+          <span className="flex items-center gap-1 text-[10px] text-slate-600 group-hover:text-violet-300 transition-colors">
+            <Plus className="w-3 h-3" /> add activity
+          </span>
+        </button>
       );
     }
 
@@ -122,56 +147,86 @@ export const TimetableCalendar = ({
     }
 
     const baseColor = slot.color || "#6366f1";
+    const canDrag = !isCompleted && !!onSwapSlots;
+    const isDragging = draggingDbId === dbId;
+    const isDragOver = dragOverDbId === dbId && draggingDbId && draggingDbId !== dbId;
 
     return (
-      <motion.button
-        layout
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.04, y: -2 }}
-        whileTap={{ scale: 0.97 }}
-        onClick={() => handleSlotClick(slot, dbId)}
-        className={`group relative h-[68px] w-full rounded-lg p-2 text-left overflow-hidden transition-shadow ${
-          isCompleted ? "ring-1 ring-green-400/60" : isMissed ? "ring-1 ring-red-400/60" : ""
-        } ${isActive ? "ring-2 ring-white/80 shadow-[0_0_30px_rgba(255,255,255,0.25)]" : "shadow-md hover:shadow-xl"}`}
-        style={{
-          background: `linear-gradient(135deg, ${baseColor}f0 0%, ${baseColor}b8 100%)`,
+      <div
+        draggable={canDrag}
+        onDragStart={(e) => {
+          if (!canDrag) return;
+          setDraggingDbId(dbId);
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", dbId);
         }}
-        title={`${slot.subjectName} • ${to12Hour(slot.startTime)} – ${to12Hour(slot.endTime)}`}
+        onDragEnd={() => { setDraggingDbId(null); setDragOverDbId(null); }}
+        onDragOver={(e) => {
+          if (!canDrag || !draggingDbId || draggingDbId === dbId) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          setDragOverDbId(dbId);
+        }}
+        onDragLeave={() => { if (dragOverDbId === dbId) setDragOverDbId(null); }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const src = e.dataTransfer.getData("text/plain");
+          if (src && src !== dbId && onSwapSlots) onSwapSlots(src, dbId);
+          setDraggingDbId(null);
+          setDragOverDbId(null);
+        }}
+        className={`h-[68px] w-full ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${isDragging ? "opacity-40" : ""}`}
       >
-        {/* Glow overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <motion.button
+          layout
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: isDragOver ? 1.04 : 1 }}
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => handleSlotClick(slot, dbId)}
+          className={`group relative h-full w-full rounded-lg p-2 text-left overflow-hidden transition-shadow ${
+            isDragOver ? "ring-2 ring-violet-400 shadow-[0_0_30px_rgba(139,92,246,0.5)]" : ""
+          } ${
+            isCompleted ? "ring-1 ring-green-400/60" : isMissed ? "ring-1 ring-red-400/60" : ""
+          } ${isActive ? "ring-2 ring-white/80 shadow-[0_0_30px_rgba(255,255,255,0.25)]" : "shadow-md hover:shadow-xl"}`}
+          style={{
+            background: `linear-gradient(135deg, ${baseColor}f0 0%, ${baseColor}b8 100%)`,
+          }}
+          title={`${slot.subjectName} • ${to12Hour(slot.startTime)} – ${to12Hour(slot.endTime)}`}
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-        <div className="relative flex flex-col h-full justify-between">
-          <div className="flex items-start justify-between gap-1">
-            <p className="text-[12px] font-bold text-white leading-tight line-clamp-2 drop-shadow-sm">
-              {slot.subjectName}
-            </p>
-            {isCompleted && (
-              <div className="w-4 h-4 rounded-full bg-white/30 backdrop-blur flex items-center justify-center flex-shrink-0">
-                <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
-              </div>
-            )}
-            {isMissed && !isCompleted && (
-              <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} className="w-4 h-4 rounded-full bg-red-500/80 flex items-center justify-center flex-shrink-0">
-                <X className="w-2.5 h-2.5 text-white" strokeWidth={3} />
-              </motion.div>
-            )}
+          <div className="relative flex flex-col h-full justify-between">
+            <div className="flex items-start justify-between gap-1">
+              <p className="text-[12px] font-bold text-white leading-tight line-clamp-2 drop-shadow-sm">
+                {slot.subjectName}
+              </p>
+              {isCompleted && (
+                <div className="w-4 h-4 rounded-full bg-white/30 backdrop-blur flex items-center justify-center flex-shrink-0">
+                  <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
+                </div>
+              )}
+              {isMissed && !isCompleted && (
+                <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} className="w-4 h-4 rounded-full bg-red-500/80 flex items-center justify-center flex-shrink-0">
+                  <X className="w-2.5 h-2.5 text-white" strokeWidth={3} />
+                </motion.div>
+              )}
+            </div>
+            <div className="flex items-center justify-between">
+              {slot.type === "revision" ? (
+                <span className="text-[9px] px-1.5 py-px rounded-sm bg-amber-300/30 text-amber-50 font-semibold uppercase tracking-wide">Revision</span>
+              ) : isToday ? (
+                <span className="text-[9px] text-white/90 font-semibold uppercase tracking-wide">Today</span>
+              ) : <span />}
+              {isActive && (
+                <motion.span animate={{ opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1 }} className="text-[10px] text-white font-mono font-bold">
+                  ● LIVE
+                </motion.span>
+              )}
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            {slot.type === "revision" ? (
-              <span className="text-[9px] px-1.5 py-px rounded-sm bg-amber-300/30 text-amber-50 font-semibold uppercase tracking-wide">Revision</span>
-            ) : isToday ? (
-              <span className="text-[9px] text-white/90 font-semibold uppercase tracking-wide">Today</span>
-            ) : <span />}
-            {isActive && (
-              <motion.span animate={{ opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1 }} className="text-[10px] text-white font-mono font-bold">
-                ● LIVE
-              </motion.span>
-            )}
-          </div>
-        </div>
-      </motion.button>
+        </motion.button>
+      </div>
     );
   };
 
