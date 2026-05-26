@@ -55,6 +55,7 @@ export const TimetableCalendar = ({
   subjects = [],
   onEditSlot,
   onSwapSlots,
+  onAddActivity,
   isPaused = false,
   onPause,
   onResume,
@@ -65,6 +66,7 @@ export const TimetableCalendar = ({
   const [fullscreenSlot, setFullscreenSlot] = useState<{ slot: TimetableSlot; dbId: string } | null>(null);
   const [draggingDbId, setDraggingDbId] = useState<string | null>(null);
   const [dragOverDbId, setDragOverDbId] = useState<string | null>(null);
+  const [addingCell, setAddingCell] = useState<{ day: number; start: string; end: string } | null>(null);
 
   const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
 
