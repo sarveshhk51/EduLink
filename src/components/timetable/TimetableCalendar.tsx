@@ -4,6 +4,7 @@ import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximiz
 import { Button } from "@/components/ui/button";
 import { to12Hour } from "@/lib/timeFormat";
 import type { TimetableSlot } from "@/lib/geneticAlgorithm";
+import { FocusMonitor } from "@/components/timetable/FocusMonitor";
 
 interface CalSubject { id: string; name: string; color: string; }
 
@@ -551,6 +552,15 @@ export const TimetableCalendar = ({
                   </div>
                 </div>
               </motion.div>
+
+              {/* Webcam-based focus monitor (auto-pauses on distraction) */}
+              <FocusMonitor
+                enabled={true}
+                isPaused={isPaused}
+                onPause={onPause}
+                onResume={onResume}
+                color={color}
+              />
             </motion.div>
           );
         })()}
