@@ -2,6 +2,10 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Check, X, ChevronLeft, ChevronRight, AlertCircle, Pencil, Maximize2, Pause, GripVertical, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { to12Hour } from "@/lib/timeFormat";
 import type { TimetableSlot } from "@/lib/geneticAlgorithm";
 import { FocusMonitor } from "@/components/timetable/FocusMonitor";
@@ -65,6 +69,7 @@ export const TimetableCalendar = ({
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
   const [fullscreenSlot, setFullscreenSlot] = useState<{ slot: TimetableSlot; dbId: string } | null>(null);
+  const [pendingStart, setPendingStart] = useState<{ slot: TimetableSlot; dbId: string } | null>(null);
   const [draggingDbId, setDraggingDbId] = useState<string | null>(null);
   const [dragOverDbId, setDragOverDbId] = useState<string | null>(null);
   const [addingCell, setAddingCell] = useState<{ day: number; start: string; end: string } | null>(null);
@@ -86,11 +91,21 @@ export const TimetableCalendar = ({
   const handleSlotClick = (slot: TimetableSlot, dbId: string) => {
     if (slot.type === "break") return;
     if (completedSlotIds.has(dbId)) return;
-    // Open fullscreen and start timer if not active
-    setFullscreenSlot({ slot, dbId });
-    if (activeStudySlot !== dbId) {
-      onStartStudy(slot, dbId);
+    // If session already running for this slot, jump straight back into fullscreen
+    if (activeStudySlot === dbId) {
+      setFullscreenSlot({ slot, dbId });
+      return;
     }
+    // Otherwise ask for explicit confirmation before starting the timer
+    setPendingStart({ slot, dbId });
+  };
+
+  const confirmStart = () => {
+    if (!pendingStart) return;
+    const { slot, dbId } = pendingStart;
+    setFullscreenSlot({ slot, dbId });
+    onStartStudy(slot, dbId);
+    setPendingStart(null);
   };
 
   const renderGridCell = (slot: TimetableSlot | undefined, dayIdx: number, rowKey: string, start: string, end: string) => {
@@ -565,6 +580,36 @@ export const TimetableCalendar = ({
           );
         })()}
       </AnimatePresence>
+
+      {/* Confirm-before-start dialog */}
+      <AlertDialog open={!!pendingStart} onOpenChange={(o) => !o && setPendingStart(null)}>
+        <AlertDialogContent className="bg-slate-900 border border-white/10 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start this focus session?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              {pendingStart && (
+                <>
+                  You're about to start{" "}
+                  <span className="font-semibold text-white">{pendingStart.slot.subjectName}</span>{" "}
+                  ({to12Hour(pendingStart.slot.startTime)} – {to12Hour(pendingStart.slot.endTime)}).
+                  The timer will start immediately once confirmed.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-white/10 text-slate-300 hover:bg-white/5 hover:text-white">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmStart}
+              className="bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white border-0"
+            >
+              Start Session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
