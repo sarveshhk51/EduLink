@@ -580,6 +580,36 @@ export const TimetableCalendar = ({
           );
         })()}
       </AnimatePresence>
+
+      {/* Confirm-before-start dialog */}
+      <AlertDialog open={!!pendingStart} onOpenChange={(o) => !o && setPendingStart(null)}>
+        <AlertDialogContent className="bg-slate-900 border border-white/10 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start this focus session?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              {pendingStart && (
+                <>
+                  You're about to start{" "}
+                  <span className="font-semibold text-white">{pendingStart.slot.subjectName}</span>{" "}
+                  ({to12Hour(pendingStart.slot.startTime)} – {to12Hour(pendingStart.slot.endTime)}).
+                  The timer will start immediately once confirmed.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-white/10 text-slate-300 hover:bg-white/5 hover:text-white">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmStart}
+              className="bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white border-0"
+            >
+              Start Session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
