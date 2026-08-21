@@ -6,8 +6,7 @@ import {
   TestimonialsSection, 
   CTASection, 
   AdBanner,
-  NeuralNetworkBackground,
-  CreatorsSection 
+  NeuralNetworkBackground
 } from "@/components/landing";
 import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 
@@ -22,7 +21,6 @@ const Landing = () => {
         <HowItWorksSection />
         <TestimonialsSection />
         <CTASection />
-        <CreatorsSection />
         <AdBanner />
       </main>
       
