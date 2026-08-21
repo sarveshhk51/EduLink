@@ -21,7 +21,6 @@ const Landing = () => {
         <HowItWorksSection />
         <TestimonialsSection />
         <CTASection />
-        <CreatorsSection />
         <AdBanner />
       </main>
       
