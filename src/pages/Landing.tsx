@@ -6,8 +6,7 @@ import {
   TestimonialsSection, 
   CTASection, 
   AdBanner,
-  NeuralNetworkBackground,
-  CreatorsSection 
+  NeuralNetworkBackground
 } from "@/components/landing";
 import { GlobalAIChatWidget } from "@/components/GlobalAIChatWidget";
 
